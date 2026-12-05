@@ -1,0 +1,2146 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Campo — Martín Castro y Cía.</title>
+<meta name="theme-color" content="#0E5A9B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Campo">
+<link rel="manifest" href="campo.webmanifest">
+<link rel="icon" type="image/png" href="rutas/icono-192.png">
+<link rel="apple-touch-icon" href="rutas/icono-192.png">
+<style>
+:root{--marca:#0E5A9B;--tinta:#0D1F3A;--gris:#65726b;--linea:#dfe5ea;--fondo:#f4f6f8}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 -apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--tinta);background:var(--fondo)}
+header{background:var(--marca);color:#fff;padding:12px 14px;position:sticky;top:0;z-index:10}
+header b{font-size:17px}
+header .sub{font-size:12.5px;opacity:.85}
+main{padding:12px 12px 90px;max-width:640px;margin:0 auto}
+.caja{background:#fff;border:1px solid var(--linea);border-radius:12px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:13px;font-weight:600;color:var(--gris);margin:10px 0 3px}
+input,select,textarea{width:100%;padding:11px 12px;font-size:17px;border:1px solid #c9d2da;border-radius:9px;background:#fff;color:var(--tinta)}
+input:focus,select:focus{outline:2px solid var(--marca);outline-offset:-1px}
+button{font:inherit;font-weight:700;border-radius:9px;border:1px solid var(--marca);padding:12px 16px;cursor:pointer}
+.prim{background:var(--marca);color:#fff;width:100%;font-size:17px}
+.sec{background:#fff;color:var(--marca)}
+.chico{font-size:13px;padding:8px 12px}
+.nota{font-size:13px;color:var(--gris);line-height:1.45}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tabs button{flex:1;background:#fff;color:var(--marca);border-color:#c9d2da}
+.tabs button.on{background:var(--marca);color:#fff;border-color:var(--marca)}
+/* v292: los fleteros eligen el tanque con dos botones grandes, como dicen los carteles */
+.fleTq{display:flex;gap:10px;margin:4px 0 2px}
+.fleTq button{flex:1;padding:18px 6px;font-size:20px;font-weight:800;letter-spacing:.5px;background:#fff;border:3px solid #c9d2da;color:#26323d}
+.fleTq button.on{color:#fff}
+.fleTq button.tqE.on{background:#0E5A9B;border-color:#0E5A9B}
+.fleTq button.tqC.on{background:#d9731a;border-color:#d9731a}
+.aviso{border-radius:9px;padding:10px 12px;font-size:14px;margin:10px 0}
+.amar{background:#fff5d6;border:1px solid #e3d08a;color:#6b5a12}
+.roj{background:#fbe4e4;border:1px solid #e0a8a8;color:#a3282f}
+.ver{background:#e3f0e3;border:1px solid #a9c9a9;color:#1f6b3b}
+.fila{display:flex;gap:8px;align-items:center}
+.fila>*{flex:1}
+.fila .angosto{flex:0 0 auto;width:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:6px 4px;border-bottom:1px solid var(--linea);text-align:left}
+.der{text-align:right}
+#malAbierta{position:fixed;inset:0;background:#a3282f;color:#fff;z-index:99;display:none;flex-direction:column;
+  align-items:center;justify-content:center;padding:24px;text-align:center;gap:14px}
+#malAbierta b{font-size:22px}
+#malLink{background:#fff;color:#a3282f;padding:10px;border-radius:8px;word-break:break-all;font-size:14px}
+.oculto{display:none!important}
+.mini{max-width:110px;border-radius:8px;border:1px solid var(--linea)}
+</style></head><body>
+
+<div id="malAbierta">
+  <b>Así no va a funcionar</b>
+  <div>Estás abriendo la app como archivo. Tiene que abrirse desde el link, con Chrome.</div>
+  <div id="malLink"></div>
+  <button class="sec" id="malCopiar">Copiar el link</button>
+  <button class="sec" id="malSeguir">Seguir igual</button>
+</div>
+
+<header><b>Flota — Martín Castro y Cía.</b><div class="sub" id="subT">Depósito</div></header>
+<main>
+
+<div id="pAlta" class="caja">
+  <b>Poné tu código</b>
+  <div class="nota" style="margin:6px 0 10px">Te lo da Mariano. Se pide una sola vez en este teléfono.</div>
+  <input type="text" id="inCod" placeholder="900-XXXXXXXX" autocapitalize="characters" autocomplete="off">
+  <div id="avAlta" class="nota" style="margin:8px 0"></div>
+  <button class="prim" id="btEntrar">Entrar</button>
+</div>
+
+<div id="pApp" class="oculto">
+  <div id="colaCartel"></div>
+
+  <div id="alertaVenc"></div>
+
+  <!-- v191: el control de los tanques (solo a quienes la oficina marca: Fredi y Joaquin) -->
+  <div id="cTan" class="caja oculto"></div>
+
+  <div class="tabs" id="lasTabs">
+    <button id="tbCom" class="on">⛽ Combustible</button>
+    <button id="tbGas">🔧 Mantenimiento</button>
+    <button id="tbVen">⚠️ Vencimientos</button>
+    <button id="tbPre" class="oculto">🧾 Presupuestos</button>
+    <button id="tbCam" class="oculto">🌾 Campo</button>
+    <button id="tbEmp">🏢 Edificio</button>
+  </div>
+
+  <div id="cCom" class="caja">
+    <label for="cvV">Vehículo</label>
+    <select id="cvV"></select>
+    <div id="cvOtroCaja" class="oculto">
+      <label for="cvOtro">¿De quién o qué es? <span style="font-weight:400;color:var(--gris)">(si querés)</span></label>
+      <input type="text" id="cvOtro" maxlength="60" placeholder="por ejemplo: camioneta de Martín, tractor, bidón">
+    </div>
+    <div id="cvUlt" class="nota" style="margin-top:4px"></div>
+    <label for="cvF">Fecha</label>
+    <input type="date" id="cvF">
+    <div id="cvKmCaja">
+    <label for="cvKm">Odómetro (los kilómetros que marca)</label>
+    <input type="number" id="cvKm" inputmode="numeric" placeholder="por ejemplo 248500">
+    </div>
+    <label for="cvTq">¿De qué tanque?</label>
+    <select id="cvTq"></select>
+    <label for="cvL">Litros que le puse</label>
+    <input type="number" id="cvL" inputmode="decimal" step="0.01" placeholder="por ejemplo 120">
+    <div id="cvAviso"></div>
+    <div style="margin-top:12px"><button class="prim" id="btCom">Guardar la carga</button></div>
+  </div>
+
+  <div id="cGas" class="caja oculto">
+    <div id="gvUlt"></div>
+    <label for="gvV">¿De qué vehículo es?</label>
+    <select id="gvV"></select>
+    <div style="margin-top:6px"><label style="display:inline;font-weight:600">
+      <input type="checkbox" id="gvVarios" style="width:auto;margin-right:6px">Es una compra para VARIOS vehículos</label></div>
+    <div id="gvVariosCaja" class="oculto" style="margin-top:8px;border:1px solid var(--linea);border-radius:9px;padding:10px;background:#fbfcfd">
+      <div style="font-size:13px;color:var(--gris);margin-bottom:6px">Tildá los vehículos. El importe se reparte en partes iguales y podés cambiar el de cada uno.</div>
+      <div id="gvLista"></div>
+      <div id="gvSuma" style="margin-top:8px;font-size:13.5px"></div>
+    </div>
+    <label for="gvF">Fecha</label>
+    <input type="date" id="gvF">
+    <label for="gvC">Qué fue</label>
+    <select id="gvC"></select>
+    <div id="gvKmCaja" class="oculto">
+      <label for="gvKm">Odómetro (con cuántos km se lo hiciste)</label>
+      <input type="number" id="gvKm" inputmode="numeric" placeholder="por ejemplo 248500">
+    </div>
+    <label for="gvD">Detalle</label>
+    <input type="text" id="gvD" placeholder="qué le hiciste, qué compraste, dónde">
+    <label for="gvI">Importe</label>
+    <input type="number" id="gvI" inputmode="decimal" step="0.01" placeholder="$">
+    <label for="gvFoto">Foto del ticket (opcional)</label>
+    <input type="file" id="gvFoto" accept="image/*">
+    <div id="gvFotoV" style="margin-top:8px"></div>
+    <div style="margin-top:12px"><button class="prim" id="btGas">Guardar el gasto</button></div>
+  </div>
+
+  <div id="cVen" class="caja oculto">
+    <div class="fila" style="margin-bottom:8px">
+      <select id="vnFiltro" class="angosto" style="width:auto;flex:1">
+        <option value="60">Los próximos 60 días</option>
+        <option value="30">Los próximos 30 días</option>
+        <option value="0">Solo los vencidos</option>
+        <option value="9999">Todos</option>
+      </select>
+    </div>
+    <input type="text" id="vnQ" placeholder="Buscar vehículo, patente o persona" style="margin-bottom:8px">
+    <div id="vnLista"></div>
+  </div>
+
+  <div id="cPre" class="caja oculto"></div>
+  <div id="cCam" class="caja oculto"></div>
+  <div id="cEmp" class="caja oculto"></div>
+
+  <div class="caja" id="cHist">
+    <b>Lo que cargaste</b>
+    <div id="hist" class="nota" style="margin-top:8px">Todavía no cargaste nada.</div>
+  </div>
+
+  <div class="caja">
+    <button class="sec chico" id="btProbar">🔎 Probar la conexión con la oficina</button>
+    <button class="sec chico" id="btSalir" style="margin-left:6px">Salir</button>
+    <div id="diag" class="nota" style="margin-top:10px"></div>
+  </div>
+</div>
+
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script>
+var firebaseConfig = {
+  apiKey:"AIzaSyBNR7UHiHHoqa-iIRGQrqfycvGyLSR0F-I",
+  authDomain:"castro-flota.firebaseapp.com",
+  projectId:"castro-flota",
+  storageBucket:"castro-flota.firebasestorage.app",
+  messagingSenderId:"670179222916",
+  appId:"1:670179222916:web:fa1a9241bbc35a824029d1"
+};
+var LINK_APP = "https://apps.martincastroycia.com.ar/flota.html";
+/* v192: [stated] 27/10 «los teléfonos tienen como app así que no van a poder poner el 3». La app se
+   actualiza sola: la oficina manda en sus datos el sello de la ultima app generada y, si este archivo es
+   mas viejo, se vuelve a abrir pidiendo el nuevo (una vez por sello, para que nunca quede en vuelta). */
+var APPVER = "f1v6c18s3j3n";
+function appVieja(g){
+  try{
+    if(!g || !g.appVer || APPVER.indexOf("__") === 0) return false;
+    if(String(g.appVer) === String(APPVER)) return false;
+    /* como mucho un intento cada media hora: si la nueva todavia no esta subida, no queda en vuelta */
+    var k = "fl_upd_" + g.appVer, ya = Number(lsGet(k) || 0);
+    if(ya && Date.now() - ya < 30 * 60 * 1000) return false;
+    lsSet(k, String(Date.now()));
+    location.replace(location.pathname + "?v=" + encodeURIComponent(g.appVer));
+    return true;
+  }catch(e){ return false; }
+}
+var BLOQUES = [{"v":"900","b":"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"},{"v":"901","b":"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"},{"v":"902","b":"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"},{"v":"903","b":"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"},{"v":"904","b":"AftQMEY+bG+p1Li9F8hYgejIUo3wmrsfvNU1NCcfh5GEGzhHfCQnh1/fEbehkLL6u9j2snrq6csu1viwlL2SlujVlnOFLELCZrSPpelavN3iMq7pSiV3up0gGYNkGzJ7/R6JCNTtKnbHq8x5pFEK34iY4stWVdnHvgJ042EnjqYT7tGld0VdqmtC9IN73GmazNaL+UH3/Q2LXTtw0wte00naTy6QBxETG8bK36kpcwEYdjiAoGrzYMIatk8gH3rlkSW7HTpsauVbEUUHYS31L9zI6OeeyjJQv0ptzAybsx7EFeace6Q/P2VWJnmCKYg8ROIAjjmxTclp0jfDl/mAG8smJ9JiSNivOGTnUT3ShwsnTIrea2ymVT/02YV4xEfPfdFY3UFlJ+w5YuSqe4n7+N7f3o25njW6xSvxwCenwHHFIulmMvpuIQB5ixlBap90P8Io2c3hT6YWLcHddeHE807tyfCeDFYfPIEQgAxwcDF0ehKb9XmxVw8B31rkYwhrX4CkoQJOx/Cp5egUm3yDYM+2JVLE61UGYejzMsEj2JnO1Isb8HuTnHQD44MegaPlwGh485LrE9Dz2Jgt0yBSl6uWdVUZ49AV+bBPcfLeE4Hpp/H9sRHCo4W2DMUlV6zhLdnN+Pbn8iSbpeONH44UwGEfKD+zOwhSlanvwOoZ9SeKkVhIZduJZktKkHH8EPm5FYHbOhndHsqx2x3Zow+kiYPoZxl44J/3EiTEve/kaKMRevAFMxoAWquRfGG2ty9YbGnCkZHGXdUAUQ5abILfSAaTdQNjfK1P40G8HIt/shxW6gGV7DUi6rwVgVBf7n3pJvDOVAUYd1ZqDj/J3tB3EfA3KgMFBJ2Ws3VIMCZ4w5j74/K4DkNCNAYo5hd8fndMup1iu8WRL5GOWi49dV5n4KtiKj4vowneaH5hZSZf3H1/R/Op9dMJZp2Srdxpg8LQUcD+PZMNZKOyiqsyFCiQwbkzoG97/Ult4I7qRoytGCaxblLzYUHZ6hsnvU5ES2Tl9J7wuyt6wWbNytyPsgD8gI/Iv0mycmRSdnnyKvBa0mSxW+PbKrB7q043JfWXvytgHf71ACpIE5iMMIY5lqDqw6SCNKF+g1g60wxesg3Fxghjtdf5fwopSR5ESbUh4aO2rAMWQd62Mc5zjrUUEUB71abtQV1a3Dv4FTCY2DCKqKWcgl39cLjVVvXm8i1foS/BiPBNfYWMc0IaeFzsmH7jsmKrgU81ocdJemS4yjByYSAtwzp/tI9A/eRAytpjSinm89bA7S6MUCNtbtp5Of0jcXxXeE+8+ivEs/hLT/QfmDWf3lQCCqi3lrW3QCGRegWn39TBV8Pf8ceUlmXpBMOgD+q9Tu8I5/4eCT+eEh5QY/NILtH/H7o5Gz8bx0X+NbSVzCFwPvfCI1jo"},{"v":"905","b":"AW6kEqpCpMAaVCm20P9FvaJpShAKL8W2UbFd6MLWuqWUdgKnY9APvP1xTW9tdb+qKCb+F2wnyZg9WxdRU5YVOiG9T1ryfH5b5tRq88J0kduDM1i53tZVRdOoY82gEgmj5gKe8xXP1Fp3YNXhhveh4Leb2R1p/maVwUO3pkw4qm88tBR0qLkkYjYdIqAmRlVkq4CW8Xk8toVlPbr/wgqPUxBZ4sq8bEFaOOXcv949BJQ7Y9RT88ck2+xnIXxOFIy6ndsvW0mBiV4eyqAKmy+ajCZjo8E/rHVzEO3vDwjKlmdDhT0T6qkZ2QgAd/ma6glL3ZmIURD6X8GqW4a4YfVXuUORjtF60glewk6hCLVts1JLMmVChyh2Acd8x9nszlg83P+SxN4HLZiV8Uv1z9AiX9woxrf2DGXnWfllsrBRQj/mL/ONvXBadnb1aQUzbF+0MLAm338GhG/kq7UOPZ6+S8zCwIFzkiX9nVonEX2qHL9USofXxopcFiwY7ZbOJCXYXSvKfiLeAjknMwDpHngEVWRwZ4v0G10c9bmtv3ICqO5qmZGF937UkZCBg4RtNYR4zTj3wa8NXoeQXDUGUQrjAyEW4ZZGy9MAgswzh+S1NC2OESAEPLbGvbu55Fk/6b7+O6CYisbc0mAiZ2nL1N6FFOOtqk2hi3e+IgscTljy4fL7kku48od7F4RYJDy2QWOukd+n86QORAQQYyo9yww8/DDEioS3E57Z0/mWLdZrY4wAc5wykT5UBHMcVs0tnIDohsV2j+49SQRFOExdi4cOHwIqAfGDrk0/dcdA1iZqS2CLY+KIvSx9Ot3T9vNwdCzIoJ0D/lND3dIZQ/T1Xyf5Xk6wDUiTkdomb7SrzMVEcF6yoMtRw2SrC8rGnGc1vxNm8pDoz4vuoqqObOWBYl+gTx5dsV/KL7dPm3X8oB8gTIEERlO/Vaf+0GiN6yTnj8jf47WCjaJ7uv/Gk6xQ5fsKlV/Kp8faoQqcMMtryXI2LXA7PwxBzCEwtCnN+qO9Ea1+KWBwweD2Gbw6M5J11sKWk6q/0t7BLIg5IolW58W1G2Hh/mUK9XAlxXdXDs3zlqGtxJ0iG9CDHsVYIXTNmFWYXOP9/WwQgTfbV0+o0W4YItNlYq1syROJTd9Tyd8BDt+g73oPqYsRR9UrLVPShC7NGl+K/4w5zvWqz4l8kveqfNN5pKDVey5fQh2WIOGe70R8R7riaPgmaNubhn2e56vxI0s+E3CMqRlmbr7Ce4DGzIIYCvcNF3z3Y5Du7n7vlEpGmNVDxi+W4KO/JZ97wvBgPfYzIMzfu4YNFdYaqFoeAzCqByEzZJGbfgY+5JcP/LerqajUsVq7vZp6jzvi/sZGpGyI5bRQgCPtpNvCior7aB3aM1o5uhkKNE8FtDZaUM5pktZZQk/g9s8s"},{"v":"906","b":"Af3S0u6iu18te76ygtjCIfyqgTESz7RGMIlMTrnuy0CMxkxufWsx2+QlvPLCZEcPCRzSeHM30GxWw+sTCPNmGqfdajVGEj+mY05UooDn30c60u+6aL91SL5ZCCikGw9Ryr471NlGFkYgWHHNuHN1hdp1KnTfEdZgd5Qv3nqO4p4kemxeIvjTJ7vbDS6el/sHuagSHWowID/JYrViocL0gh3eN7dwsssYNI4YYD0I8FzhqfZ4K/Fm9dpeGWI22rSGqirYiFrSPDBEc1ihjpfa28DAg2HniYdsVc0yThGru9M/P71uSDchI6JIQ9jncs3vbJXRa6iFT2nmTiIM9URp5MQEUtL1q3hSyRsctpSv+xDwypXS9mwr8TIt2fJ4cf9uZKjFf3+4/b6ds83OWF1/gjDALOlbAU9ZbpNi8JbwRObdnwnUHgBCXJc8VmsxflNNRtOYjuCiMNnOWA9YegW1Inf+LeQaHOwjHVi0aD6dffmHf52WlskKptM69eegGipuDiikJLstLtw9LOHBzPwZA4t8hDbdithMbpESTF6IbiaHpmnKNCUTwjNqyBBZkVGJS2/Pt81s3PyoaYELNEGXAlFu+Ir4q5mec2PEpKF7F43rCnnnnWGQTPKj82CfperimYvHoDszupMqGe2zcn6JGjOYToVbk383V9AU2Oxp/wy76W2Br2AvlQXTzSo8dRqCuoff+t55gON63mTv+P6hbiK/Wf8SJhs2dx5Dwc8Ukhr5nIifRf2lbsHegcMlYQJPBKALujrPdfruQmeDF5XnYKfcq3qZQlxkZym/oo1pCoI6rSWP0MhdI5uIShvetWHZBfIIlTpbFQNmUVdz5e8Hg+5UmAw84pY9fSQMXLGS7z/cBtJNGDXrFW0e+rWwxFcb5ZZsWM0jk09fMJOPZ09geYcf97CyOJzRztp9KCnNbRYPej5g31aPvdqV4RTuVxePu9I+C1XUkEhPEjD5V2hWEU825Y/P116QNmqiqc9nz5oulVudqIQJpWLtjiwkDy1C1fZgzlRLgk6Ezmb1/SWJj8Txnj+L3R5XYkEvFnddK3A9qUR9+pV3PbwDLj2qR0Xea6g7hSA9ATajP+w9NRkSWrUeOWEgkEEj/B03hXp7MDC0BFKsW6BaFc/Ai0hHScX3FUm7mAudTSCwV/aF8yZKjoLEQpk0ZcrE/Cn5hh+okC5jvMM2I+sqfhwiMTyECtz/pTSJxntF6YOUuIE/Qmjw8a2F8UE/9O8lbA2qC7dTrWBB2ByMX31O1wnFa1jyytAHp5RRXao/S5g8vqmyFU64sfgb39d0cKEhWw3Ju3ThJlpy6pNcApPblp+nTF0AKLEO1AfwMhbub+rFv2rm6chQGA6A6yOw/kaQF1TXpPHQyZ26uELqSftWRWxCVxOcEH7lZI7Q7VErERScjyQ="}];
+/* ===== Flota — app del encargado de depósito =========================
+   Una sola persona carga combustible del tanque propio y gastos de todos
+   los vehículos. Mismo mecanismo que la app de cobranza: el dato viaja
+   CIFRADO con el código de esa persona, se guarda primero en el teléfono
+   y sale cuando hay señal. La oficina lo ve en el buzón del programa.   */
+
+var SAL = 'castro-flota:';
+var COLECCION = 'flota';
+var LS_COD = 'castro_flota_cod';
+var LS_ULT = 'castro_flota_ult';
+var LS_HIST = 'castro_flota_hist';
+var LS_DAT = 'castro_flota_dat';
+
+var CODIGO = '', VNUM = '', G = null, db = null, st = null, AUTHP = null, IDB = null;
+var COLA = [], FLUSHING = false, COLAMSG = '', ULTERR = '';
+var TAB = 'com', FOTO = null, ULT = {}, SOLOVER = false;
+var FOTOSV = null;   /* la foto de la factura del service, aparte de la del ticket */
+/* leer plata escrita a mano, a la argentina: '1.250.000' -> 1250000, '1250,50' -> 1250.5 */
+function plataApp(t){
+  var x = String(t == null ? '' : t).replace(/[^0-9.,]/g, '');
+  if(!x) return 0;
+  var coma = x.lastIndexOf(','), pun = x.lastIndexOf('.'), dec = -1;
+  if(coma >= 0 && pun >= 0) dec = Math.max(coma, pun);
+  else if(coma >= 0 && x.indexOf(',') === coma && x.length - coma - 1 <= 2) dec = coma;
+  else if(pun >= 0 && x.indexOf('.') === pun && x.length - pun - 1 <= 2) dec = pun;
+  var ent = (dec >= 0 ? x.slice(0, dec) : x).replace(/[.,]/g, '');
+  var fr = dec >= 0 ? x.slice(dec + 1) : '';
+  var v = parseFloat((ent || '0') + '.' + (fr || '0'));
+  return isNaN(v) ? 0 : v;
+}
+function svFotoElegida(el){
+  var f = el && el.files ? el.files[0] : null;
+  if(!f){ FOTOSV = null; if($('svFotoV')) $('svFotoV').innerHTML = ''; return; }
+  FOTOSV = f;
+  var kb = Math.round(f.size/1024), url = URL.createObjectURL(f);
+  if($('svFotoV')) $('svFotoV').innerHTML = '<img src="' + url + '" class="mini"> <span class="nota">' + kb + ' KB</span> '
+    + '<button class="sec chico" onclick="FOTOSV=null;document.getElementById(\'svFoto\').value=\'\';document.getElementById(\'svFotoV\').innerHTML=\'\';">✕ Sacar</button>';
+}
+
+function $(id){ return document.getElementById(id); }
+function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+function lsDel(k){ try{ localStorage.removeItem(k); }catch(e){} }
+function hoyISO(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function fcorta(iso){ if(!iso) return ''; return iso.slice(8,10)+'/'+iso.slice(5,7)+'/'+iso.slice(2,4); }
+function numAR(n){ return Number(n||0).toLocaleString('es-AR'); }
+function money(n){ return '$ ' + Math.round(Number(n)||0).toLocaleString('es-AR'); }
+function esc(t){ return String(t==null?'':t).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function nuevoId(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+
+/* ---- se abrió como archivo en vez de por el link ---- */
+function abiertaMal(){
+  try{
+    var pr = String(location.protocol||'');
+    if(pr === 'https:') return false;
+    if(pr === 'http:' && /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return false;
+    return true;
+  }catch(e){ return false; }
+}
+
+/* ---- cifrado: misma receta que cobranza ---- */
+function b64bytes(s){ var b=atob(s), u=new Uint8Array(b.length); for(var i=0;i<b.length;i++) u[i]=b.charCodeAt(i); return u; }
+async function gzipear(txt){
+  var cs=new CompressionStream('gzip');
+  var stm=new Blob([new TextEncoder().encode(txt)]).stream().pipeThrough(cs);
+  return new Uint8Array(await new Response(stm).arrayBuffer());
+}
+async function derivar(cod,id){
+  var mat=await crypto.subtle.importKey('raw',new TextEncoder().encode(cod),'PBKDF2',false,['deriveBits']);
+  var bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:new TextEncoder().encode(SAL+id),iterations:200000,hash:'SHA-256'},mat,256);
+  return new Uint8Array(bits);
+}
+async function cifrar(txt,cod,id){
+  var kb=await derivar(cod,id);
+  var key=await crypto.subtle.importKey('raw',kb,{name:'AES-GCM'},false,['encrypt']);
+  var gz=await gzipear(txt);
+  var sem=new Uint8Array(kb.length+gz.length); sem.set(kb,0); sem.set(gz,kb.length);
+  var iv=new Uint8Array(await crypto.subtle.digest('SHA-256',sem)).subarray(0,12);
+  var ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},key,gz));
+  var out=new Uint8Array(1+12+ct.length); out[0]=1; out.set(iv,1); out.set(ct,13);
+  var s2=''; for(var i=0;i<out.length;i++) s2+=String.fromCharCode(out[i]);
+  return btoa(s2);
+}
+async function descifrar(bytes,cod,id){
+  var kb=await derivar(cod,id);
+  var key=await crypto.subtle.importKey('raw',kb,{name:'AES-GCM'},false,['decrypt']);
+  var gz=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.subarray(1,13)},key,bytes.subarray(13)));
+  var stm=new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'));
+  return new TextDecoder().decode(await new Response(stm).arrayBuffer());
+}
+function idDeCodigo(cod){ var m=String(cod||'').trim().toUpperCase().match(/^(\d+)\s*-/); return m?m[1]:null; }
+
+/* ---- Firebase ---- */
+function conectarFB(){
+  if(db) return true;
+  try{
+    if(typeof firebase === 'undefined') return false;
+    try{ firebase.app(); }catch(e){ firebase.initializeApp(firebaseConfig); }
+    db = firebase.firestore(); st = firebase.storage();
+    sesion().catch(function(){});
+    return true;
+  }catch(e){ return false; }
+}
+function sesion(){
+  if(AUTHP) return AUTHP;
+  AUTHP = (async function(){
+    try{ if(!firebase.auth().currentUser) await firebase.auth().signInAnonymously(); }
+    catch(e){ AUTHP=null; throw e; }
+  })();
+  return AUTHP;
+}
+function conTope(pr, ms, que){
+  return Promise.race([pr, new Promise(function(_,rej){ setTimeout(function(){ rej(new Error('tardó demasiado ('+que+')')); }, ms); })]);
+}
+
+/* ---- la cola: primero el teléfono, después la nube ---- */
+function idbAbrir(){
+  return new Promise(function(res,rej){
+    if(IDB) return res(IDB);
+    if(typeof indexedDB === 'undefined') return rej(new Error('sin indexedDB'));
+    var r=indexedDB.open('castro_flota',1);
+    r.onupgradeneeded=function(){ var d=r.result; if(!d.objectStoreNames.contains('pend')) d.createObjectStore('pend',{keyPath:'id'}); };
+    r.onsuccess=function(){ IDB=r.result; res(IDB); };
+    r.onerror=function(){ rej(r.error||new Error('idb')); };
+  });
+}
+function idbTx(modo, fn){
+  return idbAbrir().then(function(d){
+    return new Promise(function(res,rej){
+      var tx=d.transaction('pend',modo), st2=tx.objectStore('pend'), req=fn(st2);
+      tx.oncomplete=function(){ res(req && ('result' in req) ? req.result : null); };
+      tx.onerror=function(){ rej(tx.error||new Error('tx')); };
+    });
+  });
+}
+function colaLeer(){ return idbTx('readonly',function(s){ return s.getAll(); }).then(function(l){ COLA=l||[]; return COLA; }).catch(function(){ COLA=[]; return COLA; }); }
+function colaGuardar(o){ return idbTx('readwrite',function(s){ return s.put(o); }); }
+function colaSacar(id){ return idbTx('readwrite',function(s){ return s.delete(id); }); }
+
+/* ---- historial local, para que vea lo que ya cargó ---- */
+function histLeer(){ try{ return JSON.parse(lsGet(LS_HIST)||'[]'); }catch(e){ return []; } }
+function histAgregar(o){ var l=histLeer(); l.unshift(o); if(l.length>60) l=l.slice(0,60); lsSet(LS_HIST, JSON.stringify(l)); }
+
+
+/* ---- último odómetro conocido de cada vehículo ----
+   Sale de lo que mandó la oficina y se va corrigiendo con lo que carga él
+   en este teléfono, así el aviso sirve aunque la oficina no haya bajado
+   todavía las cargas de esta semana. */
+function ultLeer(){ try{ return JSON.parse(lsGet(LS_ULT)||'{}'); }catch(e){ return {}; } }
+function ultPoner(vid, km, fe){
+  var U = ultLeer();
+  if(!U[vid] || km > U[vid].km){ U[vid] = {km:km, fe:fe}; lsSet(LS_ULT, JSON.stringify(U)); }
+  ULT = U;
+}
+function ultDe(vid){
+  var U = ULT || {}, del = U[vid];
+  var base = null;
+  (G && G.veh || []).forEach(function(v){ if(String(v.id) === String(vid) && v.km > 0) base = {km:v.km, fe:v.fe||''}; });
+  if(del && base) return del.km >= base.km ? del : base;
+  return del || base;
+}
+function vehDe(id){ var r=null; (G && G.veh || []).forEach(function(v){ if(String(v.id)===String(id)) r=v; }); return r; }
+function nomVeh(id){ var v=vehDe(id); if(!v) return id; return v.nom + (v.pat ? ' · ' + v.pat : ''); }
+
+/* ---- el aviso del kilometraje, igual que en el programa ---- */
+function avisoKm(vid, km){
+  var v = vehDe(vid);
+  if(!v || v.sinkm) return '';
+  if(!km) return 'Sin el odómetro, esta carga no entra en el promedio de consumo.';
+  var u = ultDe(vid);
+  if(!u) return '';
+  var d = km - u.km, ant = numAR(u.km), f = u.fe ? (' el ' + fcorta(u.fe)) : '';
+  if(d < 0) return 'El odómetro BAJÓ: venía en ' + ant + ' km' + f + ' y estás poniendo ' + numAR(km) + '.';
+  if(d === 0) return 'Es el MISMO odómetro que la vez pasada (' + ant + ' km). ¿Lo copiaste sin querer?';
+  var med = Number(v.salto) || 0;
+  if(med > 0 && d > med * 4) return 'Son ' + numAR(d) + ' km desde la última carga, cuando lo normal en este vehículo son unos ' + numAR(Math.round(med)) + '. Fijate que no le sobre un dígito.';
+  if(med > 0 && d < med * 0.15) return 'Son apenas ' + numAR(d) + ' km desde la última carga (venía en ' + ant + f + ').';
+  if(d > 20000) return 'Son ' + numAR(d) + ' km de golpe. Fijate el número.';
+  return '';
+}
+
+/* ---- foto: se achica antes de subir ---- */
+function achicarFoto(file){
+  return new Promise(function(res){
+    try{
+      if(!file || !/^image\//.test(file.type||'')) return res(file);
+      if(typeof createImageBitmap === 'function'){
+        return createImageBitmap(file).then(function(bm){
+          try{
+            var MAX=1400, w=bm.width, h=bm.height;
+            var e2=Math.min(1, MAX/Math.max(w,h)), cw=Math.max(1,Math.round(w*e2)), ch=Math.max(1,Math.round(h*e2));
+            var cv=document.createElement('canvas'); cv.width=cw; cv.height=ch;
+            cv.getContext('2d').drawImage(bm,0,0,cw,ch); try{ bm.close(); }catch(e){}
+            return new Promise(function(r2){ cv.toBlob(function(b){ r2(b||file); },'image/jpeg',0.62); }).then(res);
+          }catch(e){ return res(file); }
+        }, function(){ res(file); });
+      }
+      res(file);
+    }catch(e){ res(file); }
+  });
+}
+
+/* ---- mandar lo que está en la cola ---- */
+async function flush(){
+  if(FLUSHING) return;
+  await colaLeer();
+  if(!COLA.length){ pintarCola(); return; }
+  if(!conectarFB()){
+    ULTERR = 'no cargaron los programas de Google';
+    COLAMSG = '<b>Sin conexión con la oficina.</b> Tocá «Probar la conexión» acá abajo.';
+    pintarCola(); return;
+  }
+  if(typeof navigator !== 'undefined' && navigator.onLine === false){ COLAMSG = 'El teléfono está sin internet.'; pintarCola(); return; }
+  FLUSHING = true; COLAMSG = ''; pintarCola();
+  try{
+    await conTope(sesion(), 20000, 'entrar');
+    var lista = COLA.slice();
+    for(var i=0;i<lista.length;i++){
+      var o = lista[i];
+      o.intentos = (o.intentos||0) + 1;
+      try{ await colaGuardar(o); }catch(e){}
+      var fotoURL=null, fotoPath=null;
+      if(!o.foto && o.fotoTxt){
+        try{
+          var pr=String(o.fotoTxt).split(','), bin=atob(pr[1]||''), u8=new Uint8Array(bin.length);
+          for(var q=0;q<bin.length;q++) u8[q]=bin.charCodeAt(q);
+          o.foto=new Blob([u8],{type:(/data:([^;]+)/.exec(pr[0])||[,'image/jpeg'])[1]});
+        }catch(e){}
+      }
+      /* La foto va a la base de datos, NO a Storage. Firebase empezo a cobrar
+         Storage en los proyectos nuevos y no vale la pena por una foto de
+         100 KB: entra de sobra en un documento (el tope es 1 MB). Va en un
+         documento APARTE para que el buzon pueda listar las cargas sin
+         bajarse todas las fotos. */
+      if(o.foto && !o.fotoTxt){
+        try{
+          o.fotoTxt = await new Promise(function(res,rej){
+            var fr = new FileReader();
+            fr.onload = function(){ res(fr.result); };
+            fr.onerror = rej;
+            fr.readAsDataURL(o.foto);
+          });
+        }catch(ef){ o.fotoTxt = null; }
+      }
+      if(o.fotoTxt && String(o.fotoTxt).length < 690000){
+        try{
+          await conTope(db.collection('flotafotos').doc(o.id).set({
+            f: String(o.fotoTxt), ts: new Date().toISOString()
+          }), 30000, 'foto');
+          fotoPath = 'flotafotos/' + o.id;
+          fotoURL = null;
+        }catch(ef){ fotoPath = null; }
+      }
+      var dentro = {
+        v: VNUM, tipo: o.tipo, veh: o.veh || '', f: o.f,
+        km: o.km||0, l: o.l||0, cat: o.cat||'', d: o.d||'', i: o.i||0, nf: 0
+      };
+      /* un cambio de vencimiento viaja adentro del MISMO sobre que una carga
+         de gasoil: las reglas de Firebase miran el sobre, no lo de adentro,
+         asi que no hubo que tocar nada en Google. */
+      if(o.tipo === 'venc'){ dentro.cambios = o.cambios || []; dentro.res = o.res || ''; }
+      if(o.tq) dentro.tq = o.tq;
+      if(o.vn) dentro.vn = String(o.vn).slice(0, 60);   /* v305: el nombre del «Otro» */
+      if(o.tipo === 'tan'){ dentro.t = o.t || {}; }
+      /* v280: lo del campo viaja adentro, en x */
+      if(o.x) dentro.x = o.x;
+      dentro.nf = fotoPath ? 1 : 0;
+      var cuerpo = JSON.stringify(dentro);
+      var b64 = await cifrar(cuerpo, CODIGO, String(VNUM));
+      try{
+        await conTope(db.collection(COLECCION).doc(o.id).set({
+          v: VNUM, b: b64, nf: (fotoPath?1:0), fotoURL: fotoURL, fotoPath: fotoPath, estado: 'nuevo',
+          ts: firebase.firestore.FieldValue.serverTimestamp(), fecha_carga: new Date().toISOString()
+        }), 30000, 'mandar');
+      }catch(em){
+        var cod = String((em && (em.code||em.message)) || '');
+        var esPerm = /permission|denied/i.test(cod);
+        /* Con el id fijo, un reintento de algo que YA entró se ve como update y
+           las reglas lo rechazan: eso significa que llegó. Pero si el PRIMER
+           intento ya había sido rechazado por permiso, entonces nunca entró y
+           tragarse el error borraría la carga en silencio. Por eso se mira
+           cómo falló la primera vez. */
+        if(esPerm && o.intentos > 1 && o.err1 && !/permission|denied/i.test(o.err1)){ /* ya estaba */ }
+        else{
+          if(!o.err1){ o.err1 = cod; try{ await colaGuardar(o); }catch(e3){} }
+          throw em;
+        }
+      }
+      await colaSacar(o.id);
+      histAgregar({tipo:o.tipo, veh:o.veh, vn:o.vn||'', f:o.f, km:o.km||0, l:o.l||0, cat:o.cat||'', i:o.i||0, res:o.res||'', tq:o.tq||'', t:o.t||null, ok:1});
+    }
+    COLAMSG = '';
+  }catch(e){
+    ULTERR = String((e && (e.code||e.message)) || e);
+    COLAMSG = '<b>No salió todavía.</b> ' + esc(ULTERR);
+  }
+  FLUSHING = false;
+  await colaLeer();
+  pintarCola(); pintarHist();
+}
+
+
+/* ---- los datos que deja la oficina ----
+   Antes el telefono solo tenia lo que venia adentro del archivo, asi que un
+   cambio en la computadora no llegaba hasta que se resubia flota.html.
+   Ahora, al abrir, se fija si la oficina dejo algo mas nuevo y lo usa.
+   Lo guarda en el telefono, asi la proxima vez lo tiene aunque no haya senal. */
+function datosGuardados(){
+  try{
+    var t = lsGet(LS_DAT); if(!t) return null;
+    var o = JSON.parse(t);
+    return (o && o.v === VNUM && o.g) ? o.g : null;
+  }catch(e){ return null; }
+}
+function datosGuardar(g){
+  try{ lsSet(LS_DAT, JSON.stringify({v:VNUM, g:g})); }catch(e){}
+}
+async function bajarDatos(){
+  if(!CODIGO || !VNUM) return false;
+  if(!conectarFB()) return false;
+  try{
+    await conTope(sesion(), 20000, 'entrar');
+    var d = await conTope(db.collection('flotadatos').doc(String(VNUM)).get(), 20000, 'bajar');
+    if(!d || !d.exists) return false;
+    var dd = d.data() || {};
+    if(!dd.b) return false;
+    var vieja = Number((G && G.ver) || 0);
+    if(Number(dd.ver || 0) <= vieja) return false;   /* ya lo tengo */
+    var txt = await descifrar(b64bytes(dd.b), CODIGO, String(VNUM));
+    var g = JSON.parse(txt);
+    if(!g || !g.veh) return false;
+    G = g;
+    datosGuardar(g);
+    if(appVieja(g)) return false;
+    return true;
+  }catch(e){ return false; }
+}
+
+
+/* ---- pantalla ---- */
+function pintarCola(){
+  var d = $('colaCartel'); if(!d) return;
+  var n = COLA.length;
+  if(!n && !COLAMSG){ d.innerHTML=''; return; }
+  var h = '';
+  if(n) h += '<div class="aviso amar"><b>⏳ ' + n + (n===1?' carga esperando señal':' cargas esperando señal') + '</b>'
+           + '<div style="margin-top:6px"><button class="sec chico" onclick="flush()">Reintentar ahora</button></div>'
+           + (COLAMSG ? '<div style="margin-top:6px">' + COLAMSG + '</div>' : '') + '</div>';
+  else if(COLAMSG) h += '<div class="aviso roj">' + COLAMSG + '</div>';
+  d.innerHTML = h;
+}
+function pintarHist(){
+  var d = $('hist'); if(!d) return;
+  var l = histLeer();
+  if(!l.length && !COLA.length){ d.innerHTML = 'Todavía no cargaste nada.'; return; }
+  var filas = [];
+  COLA.forEach(function(o){ filas.push({o:o, esp:1}); });
+  l.forEach(function(o){ filas.push({o:o, esp:0}); });
+  var h = '<table><tbody>';
+  filas.slice(0,40).forEach(function(x){
+    var o = x.o;
+    var que = o.tipo === 'tan'
+      ? ('🛢 Control: ' + Object.keys(o.t || {}).map(function(k){ return tqNom(k) + ' ' + numAR(o.t[k]) + ' L'; }).join(' · '))
+      : o.tipo === 'com'
+      ? ('⛽ ' + numAR(o.l) + ' L' + (o.tq ? ' · ' + tqNom(o.tq) : '') + (o.km ? ' · ' + numAR(o.km) + ' km' : ''))
+      : o.tipo === 'gcam'
+      ? ('🌾 ' + esc(o.res || 'gasto del campo') + ' · ' + money(o.i))
+      : o.tipo === 'gemp'
+      ? ('🏢 ' + esc(o.res || 'gasto del edificio') + ' · ' + money(o.i))
+      : (o.tipo === 'ped' || o.tipo === 'resp' || o.tipo === 'dec')
+      ? ('🧾 ' + esc(o.res || 'presupuesto'))
+      : o.tipo === 'venc'
+      ? ('⚠️ ' + esc(o.res || 'vencimiento'))
+      : ('🔧 ' + esc(o.cat||'gasto') + ' · ' + money(o.i));
+    h += '<tr><td>' + esc(fcorta(o.f)) + '</td><td>' + esc(/^(venc|tan|gcam|gemp|ped|resp|dec)$/.test(o.tipo) ? '' : nomCargaApp(o)) + '</td>'
+       + '<td>' + que + '</td>'
+       + '<td class="der" style="font-size:12.5px;color:' + (x.esp ? '#8a6d1a' : '#1f6b3b') + '">'
+       + (x.esp ? '⏳ esperando' : '✔ mandado') + '</td></tr>';
+  });
+  d.innerHTML = h + '</tbody></table>';
+}
+/* service y cubiertas necesitan el odometro: son mantenimiento, no solo plata.
+   Con eso la oficina puede actualizar el proximo service sin volver a cargar. */
+function gastoPideKm(){
+  var c = String(($('gvC')||{}).value || '').toUpperCase();
+  return /SERVICE|ACEITE|CUBIERT/.test(c);
+}
+function verKmGasto(){
+  var d = $('gvKmCaja'); if(!d) return;
+  d.className = gastoPideKm() ? '' : 'oculto';
+}
+function llenarVehiculos(){
+  var op = (G && G.veh || []).map(function(v){
+    return '<option value="' + esc(v.id) + '">' + esc(v.nom) + (v.pat ? ' · ' + esc(v.pat) : '') + '</option>';
+  }).join('');
+  /* v305: una carga del tanque para un vehículo que no está en la lista (o uno nuestro sin cargar): nombre libre, litros y tanque */
+  $('cvV').innerHTML = op + '<option value="__OTRO__">— Otro (no está en la lista) —</option>';
+  /* un gasto puede no ser de ningun vehiculo (ropa, insumos del deposito):
+     va aparte para no ensuciar el costo por kilometro de ningun camion */
+  $('gvV').innerHTML = op + '<option value="__DEP__">— Depósito / general (no es de un vehículo) —</option>';
+  var cats = (G && G.cats && G.cats.length) ? G.cats : ['Repuestos','Service / aceite','Cubiertas','Otro'];
+  $('gvC').innerHTML = cats.map(function(c){ return '<option>' + esc(c) + '</option>'; }).join('');
+  pintarVarios();
+  fleVehDefecto();
+}
+/* ===== v292: «solo gasoil» (fleteros) =====
+   La oficina manda G.fle = {v: su equipo}. Solo ve la carga de combustible: su equipo ya elegido (si un dia
+   carga otro, lo cambia en la lista) y el tanque con dos botones grandes, EURO y COMÚN (el que dice DIÉSEL). */
+function esFle(){ return !!(G && G.fle); }
+function fleVehDefecto(){
+  if(!esFle() || !G.fle.v) return;
+  var s = $('cvV'); if(!s) return;
+  for(var i = 0; i < s.options.length; i++){ if(s.options[i].value === String(G.fle.v)){ s.value = G.fle.v; break; } }
+}
+function fleBotones(){
+  var s = $('cvTq'); if(!s || !esFle()) return;
+  s.style.display = 'none';
+  var lb = document.querySelector('label[for="cvTq"]'); if(lb) lb.textContent = '¿De qué tanque cargaste?';
+  var d = $('fleTq');
+  if(!d){ d = document.createElement('div'); d.id = 'fleTq'; d.className = 'fleTq'; s.parentNode.insertBefore(d, s.nextSibling); }
+  d.innerHTML = tqLista().map(function(x){
+    var k = x[0], euro = /euro/i.test(k + ' ' + x[1]);
+    var tx = euro ? 'EURO' : (/com/i.test(k + ' ' + x[1]) ? 'COMÚN<br><small style="font-size:12px;font-weight:600">(dice DIÉSEL)</small>' : esc(String(x[1]).toUpperCase()));
+    return '<button type="button" class="' + (euro ? 'tqE' : 'tqC') + (s.value === k ? ' on' : '') + '" onclick="fleTq(' + JSON.stringify(k).replace(/"/g, '&quot;') + ')">' + tx + '</button>';
+  }).join('');
+}
+function fleTq(k){ var s = $('cvTq'); if(s) s.value = k; fleBotones(); }
+function fleModo(){
+  ['tbGas','tbVen','tbPre','tbCam','tbEmp'].forEach(function(id){ var b = $(id); if(b) b.className = 'oculto'; });
+  if($('lasTabs')) $('lasTabs').className = 'tabs oculto';
+  $('alertaVenc').className = 'oculto'; $('cTan').className = 'caja oculto';
+  try{ $('subT').textContent = (G.nom || '') + ' · carga de gasoil'; }catch(e){}
+  var lv = document.querySelector('label[for="cvV"]'); if(lv) lv.innerHTML = 'Tu equipo <span style="font-weight:400;color:var(--gris)">(si cargaste otro, cambialo acá)</span>';
+  var bc = $('btCom'); if(bc){ bc.style.padding = '16px'; bc.style.fontSize = '18px'; }
+}
+/* ===== LOS ULTIMOS GASTOS QUE YA ESTAN ==============================
+   [stated] "En la ventana de mantenimiento que usamos para registrar los
+   gastos, colocar un espacio en el que se pueda ver con la fecha, descripcion
+   y quien registro el ultimo gasto como para evitar duplicado en el registro".
+   La lista NO la arma el telefono: la manda la oficina en G.ug cuando publica
+   los datos, asi se ven TAMBIEN los que cargo el otro. */
+function pintarUltGastos(){
+  var d = $('gvUlt'); if(!d) return;
+  var l = (G && G.ug) || [];
+  if(!l.length){ d.innerHTML = ''; return; }
+  var h = '<div class="aviso" style="background:#eef6fc;border-color:#bcd8ef;color:#123"><b>Los \u00faltimos gastos ya registrados</b>'
+        + '<div class="nota" style="margin:2px 0 5px">Fijate que no sea el mismo, para no cargarlo dos veces.</div>'
+        + '<table><tbody>';
+  l.slice(0,6).forEach(function(g){
+    h += '<tr><td>' + esc(fcorta(g.f)) + '</td><td>' + esc(g.v || '') + '</td>'
+       + '<td><small>' + esc(String(g.d || '').slice(0,42)) + '</small></td>'
+       + '<td class="der">' + money(g.i) + '</td>'
+       + '<td><small>' + esc(g.q || '') + '</small></td></tr>';
+  });
+  d.innerHTML = h + '</tbody></table></div>';
+}
+function esOtroV(id){ return String(id) === '__OTRO__'; }
+function nomCargaApp(o){ return esOtroV(o.veh) ? ('Otro' + (o.vn ? ': ' + o.vn : '')) : nomVeh(o.veh); }
+function pintarUlt(){
+  var vid = $('cvV').value, u = ultDe(vid), v = vehDe(vid);
+  var d = $('cvUlt');
+  var ot = esOtroV(vid);
+  if($('cvOtroCaja')) $('cvOtroCaja').className = ot ? '' : 'oculto';
+  if($('cvKmCaja')) $('cvKmCaja').className = ot ? 'oculto' : '';
+  if(ot){ d.innerHTML = 'No es de la flota: solo van los litros y el tanque (no cuenta para ningún vehículo).'; $('cvAviso').innerHTML = ''; return; }
+  if(v && v.sinkm){ d.innerHTML = 'Este no lleva kilómetros (se mide en horas).'; return; }
+  d.innerHTML = u ? ('La última vez marcaba <b>' + numAR(u.km) + ' km</b>' + (u.fe ? ' el ' + fcorta(u.fe) : '') + '.')
+                  : 'No tengo un odómetro anterior de este vehículo.';
+  $('cvAviso').innerHTML = '';
+}
+function verAvisoKm(){
+  var vid = $('cvV').value, km = parseInt($('cvKm').value, 10) || 0;
+  var a = km ? avisoKm(vid, km) : '';
+  $('cvAviso').innerHTML = a ? '<div class="aviso amar">' + esc(a) + '</div>' : '';
+}
+/* ===== CAMPO (v280): presupuestos veterinarios y gastos del campo =====
+   Solo aparece si la oficina le marcó a esta persona «gastos del campo» o
+   «presupuestos» (G.cam). Viaja por la MISMA cola y el MISMO sobre que el
+   gasoil: lo nuevo va adentro, en o.x.                                    */
+var ES_CAMPO = 1;
+var CAMV = {k:'', t:'pedir', sel:{}, cant:{}, busca:'', extra:[], lim:'', nota:'', listo:'', forma:'link', ver:'', pg:0, pgNom:'', pgTxt:'', pgLe:null, emp:'', rub:''};
+var LS_CAMPO = 'castro_campo_loc', LS_RUBUSO = 'castro_campo_rubuso';
+var FOTOCAM = null;
+function camOn(){ return !!(G && G.cam && (G.cam.pre || G.cam.prm || G.cam.cam)); }
+function camPreOn(){ return !!(G && G.cam && (G.cam.pre || G.cam.prm)); }
+/* dos listas: 'v' remedios (veterinario) y 'm' materiales, repuestos y pinturas (Fredi) */
+function camKs(){ var L = []; if(G && G.cam){ if(G.cam.pre) L.push('v'); if(G.cam.prm) L.push('m'); } return L; }
+function camK(){ var L = camKs(); if(L.indexOf(CAMV.k) < 0) CAMV.k = L[0] || 'v'; return CAMV.k; }
+function camCat(k){ return (k === 'm' ? G.cam.prodM : G.cam.prod) || []; }
+function camPnDe(k){ return Number(k === 'm' ? G.cam.pnM : G.cam.pn) || 0; }
+function camSolo(){ return !!(G && G.cam && G.cam.solo); }
+function camLoc(){ try{ var o = JSON.parse(lsGet(LS_CAMPO) || '{}'); o.ped = o.ped || {}; o.resp = o.resp || {}; o.dec = o.dec || {}; return o; }catch(e){ return {ped:{}, resp:{}, dec:{}}; } }
+function camLocGuardar(o){ lsSet(LS_CAMPO, JSON.stringify(o)); }
+function camHoyMas(n){ var d = new Date(); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+function camCod(){ var a = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', s = ''; for(var i = 0; i < 5; i++) s += a[Math.floor(Math.random() * a.length)]; return s; }
+/* encolar sin llevarse la foto de otra pantalla */
+async function camEncolar(o, foto){
+  var guard = FOTO; FOTO = foto || null;
+  try{ return await encolar(o); } finally { FOTO = guard; }
+}
+/* ---- pedidos: lo de la oficina más lo que todavía no llegó ---- */
+function camPedidos(){
+  var L = [], ya = {}, loc = camLoc();
+  ((G.cam && G.cam.ped) || []).forEach(function(P){ ya[P.c] = 1; L.push(camPedArmar(P, loc)); });
+  Object.keys(loc.ped).forEach(function(c){ if(!ya[c]) L.push(camPedArmar(loc.ped[c], loc)); });
+  L.sort(function(a, b){ return String(b.f) < String(a.f) ? -1 : (String(b.f) > String(a.f) ? 1 : (String(b.c) < String(a.c) ? -1 : 1)); });
+  return L;
+}
+function camPedArmar(P, loc){
+  var r = (P.r || []).slice(), tiene = {};
+  r.forEach(function(x){ tiene[String(x.nom).toLowerCase()] = 1; });
+  (loc.resp[P.c] || []).forEach(function(x){ if(!tiene[String(x.nom).toLowerCase()]){ r.push(x); tiene[String(x.nom).toLowerCase()] = 1; } });
+  return {c:P.c, k:P.k || 'v', f:P.f, lim:P.lim || '', n:P.n || '', it:P.it, r:r, dec:P.dec || loc.dec[P.c] || null, enOf:!!(P.r)};
+}
+function camPedDe(c){ var r = null; camPedidos().forEach(function(P){ if(P.c === c) r = P; }); return r; }
+function camComp(P){
+  var R = P.r, totP = R.map(function(){ return 0; }), cot = R.map(function(){ return 0; }), mejor = [], totMejor = 0, faltan = 0;
+  P.it.forEach(function(x, i){
+    var b = -1, bv = Infinity;
+    R.forEach(function(r, j){ var v = ((r.p || [])[i] || [])[0]; if(v > 0){ totP[j] += v * x[1]; cot[j]++; var vd = v * (1 - (r.desc || 0) / 100); if(vd < bv){ bv = vd; b = j; } } });
+    mejor.push(b); if(b >= 0) totMejor += bv * x[1]; else faltan++;
+  });
+  return {totP:totP, totD:totP.map(function(t, j){ return t * (1 - (R[j].desc || 0) / 100); }), cot:cot, mejor:mejor, totMejor:totMejor, faltan:faltan};
+}
+/* ---- los mensajes para los proveedores ---- */
+function camB64url(txt){ var b = btoa(unescape(encodeURIComponent(txt))); return b.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+function camLink(P){
+  var k = P.k || 'v', pn = camPnDe(k), cat = camCat(k);
+  var it = P.it.map(function(x){ var k = (x[2] !== undefined && x[2] !== null) ? Number(x[2]) : -1;
+    if(k >= 0 && k < pn && cat[k] && cat[k][0] === x[0]) return [k, x[1]]; return [x[0], x[1]]; });
+  var o = {c:P.c, f:P.f, l:P.lim, n:P.n, i:it};
+  if(k === 'm') o.k = 'm';
+  return String(G.cam.link || 'https://apps.martincastroycia.com.ar/presupuesto.html') + '#p=' + camB64url(JSON.stringify(o));
+}
+function camSoy(P){ return (P.k === 'm') ? 'Hola, soy ' + (G.nom || '') + ', de Martín Castro y Cía.' : 'Hola, soy el veterinario de Martín Castro y Cía.'; }
+function camMsgLink(P){
+  return camSoy(P) + ' Les pido presupuesto de ' + P.it.length + ' producto' + (P.it.length === 1 ? '' : 's') + (P.k === 'm' ? '' : ' veterinario' + (P.it.length === 1 ? '' : 's'))
+    + (P.n ? ' (' + P.n + ')' : '') + '. Cargan los precios en este link, es un minuto:\n' + camLink(P) + (P.lim ? '\nPor favor antes del ' + fcorta(P.lim) + '.' : '') + '\nGracias.';
+}
+function camMsgLista(P){
+  var L = [camSoy(P), 'Les pido presupuesto. Pedido ' + P.c + (P.lim ? ' · contestar antes del ' + fcorta(P.lim) : '')];
+  if(P.n) L.push(P.n);
+  L.push('', 'Contado · precios unitarios sin IVA', '', 'Para contestar: copien este mensaje, pongan el precio', 'al final de cada renglón y me lo reenvían.', 'Si no lo tienen, pongan NO.', '');
+  P.it.forEach(function(x, i){ L.push((i + 1) + ') ' + x[0] + ' · ' + x[1] + ' u · $'); });
+  L.push('', 'Descuento contado: %', 'Plazo de entrega:', 'Flete:');
+  return L.join('\n');
+}
+/* ---- leer la respuesta pegada: por el NÚMERO de renglón ---- */
+function camNum(s){
+  s = String(s || '').replace(/\$/g, '').replace(/\s/g, '');
+  var m = s.match(/[\d.,]+/); if(!m) return NaN; s = m[0].replace(/[.,]$/, '');
+  if(s.indexOf(',') >= 0) s = s.replace(/\./g, '').replace(',', '.');
+  else if(/\.\d{3}(\.|$)/.test(s)) s = s.replace(/\./g, '');
+  var v = parseFloat(s); return isNaN(v) ? NaN : v;
+}
+function camLeerResp(P, txt){
+  var out = {p:P.it.map(function(){ return null; }), desc:0, plazo:'', flete:'', malos:[]};
+  String(txt || '').split(/\r?\n/).forEach(function(l){
+    var m = l.match(/^\s*\*?(\d+)\s*[).:-]\s*(.*)$/);
+    if(m){ var i = +m[1] - 1; if(i < 0 || i >= P.it.length) return;
+      var resto = m[2], partes = resto.split('·'), ult = partes[partes.length - 1];
+      if(/\bno\b|sin stock|no tengo|no hay/i.test(ult)){ out.p[i] = [null, 1, '']; return; }
+      var tras = ult.indexOf('$') >= 0 ? ult.slice(ult.indexOf('$') + 1) : (partes.length > 2 ? ult : '');
+      var v = camNum(tras);
+      if(v > 0) out.p[i] = [Math.round(v * 100) / 100, 0, '']; else if(String(tras).trim()) out.malos.push(i);
+      return; }
+    var d = l.match(/descuento[^0-9]*([\d.,]+)/i); if(d){ out.desc = camNum(d[1]) || 0; return; }
+    var pz = l.match(/^\s*plazo[^:]*:\s*(.+)$/i); if(pz){ out.plazo = pz[1].trim(); return; }
+    var fl = l.match(/^\s*flete[^:]*:\s*(.+)$/i); if(fl){ out.flete = fl[1].trim(); return; }
+  });
+  return out;
+}
+/* ---- la pantalla de presupuestos ---- */
+function pintarPre(){
+  var d = $('cPre'); if(!d || !camPreOn()) return;
+  var K = camK(), Ks = camKs(), Ls = camPedidos().filter(function(P){ return Ks.length < 2 || (P.k || 'v') === K; });
+  var h = '';
+  if(Ks.length > 1) h += '<div class="tabs" style="margin-bottom:8px">' + Ks.map(function(k){ return '<button class="' + (K === k ? 'on' : '') + '" onclick="CAMV.k=\'' + k + '\';CAMV.sel={};CAMV.cant={};CAMV.extra=[];CAMV.ver=\'\';CAMV.listo=\'\';pintarPre()">' + (k === 'm' ? '🔧 Materiales y repuestos' : '🐄 Veterinaria') + '</button>'; }).join('') + '</div>';
+  h += '<div class="tabs" style="margin-bottom:10px"><button class="' + (CAMV.t === 'pedir' ? 'on' : '') + '" onclick="CAMV.t=\'pedir\';CAMV.listo=\'\';pintarPre()">Pedir presupuesto</button>'
+    + '<button class="' + (CAMV.t === 'mis' ? 'on' : '') + '" onclick="CAMV.t=\'mis\';CAMV.ver=\'\';pintarPre()">Mis pedidos (' + Ls.length + ')</button></div>';
+  if(CAMV.t === 'pedir') h += CAMV.listo ? camListoHtml() : camPedirHtml();
+  else h += CAMV.ver ? camVerHtml(camPedDe(CAMV.ver)) : camMisHtml(Ls);
+  d.innerHTML = h;
+}
+function camProdVisibles(){
+  var L = [];
+  camCat(camK()).forEach(function(p, i){ if(!p[2]) L.push({d:p[0], q:p[1], k:i}); });
+  CAMV.extra.forEach(function(p, j){ L.push({d:p.d, q:p.q, k:'x' + j}); });
+  return L;
+}
+function camPedirHtml(){
+  var n = Object.keys(CAMV.sel).filter(function(k){ return CAMV.sel[k]; }).length;
+  var vacia = !camCat(camK()).some(function(p){ return !p[2]; });
+  return '<div class="nota" style="margin-bottom:8px">' + (vacia ? 'Todavía no hay nada en la lista: tocá «+ Agregar un producto que no está» y escribí lo que necesitás (queda guardado para la próxima). ' : 'Tildá lo que querés cotizar y poné cuánto necesitás. ') + 'Después se arma el mensaje para los proveedores.</div>'
+    + '<input type="text" placeholder="Buscar producto…" value="' + esc(CAMV.busca) + '" oninput="CAMV.busca=this.value;camPintarLista()">'
+    + '<div class="fila" style="margin:10px 0 4px"><button class="sec chico angosto" onclick="camTodos(1)">Tildar todos</button><button class="sec chico angosto" onclick="camTodos(0)">Destildar</button><span class="nota" id="camNsel" style="text-align:right">' + n + ' tildados</span></div>'
+    + '<div id="camLista">' + camListaHtml() + '</div>'
+    + '<div style="margin-top:8px"><button class="sec chico" onclick="camAgrAbrir()">+ Agregar un producto que no está</button></div><div id="camAgr"></div>'
+    + '<label>Que contesten antes del</label><input type="date" id="camLim" value="' + esc(CAMV.lim || camHoyMas(7)) + '" onchange="CAMV.lim=this.value">'
+    + '<label>Nota para los proveedores (opcional)</label><input type="text" value="' + esc(CAMV.nota) + '" placeholder="' + (camK() === 'm' ? 'Ej.: para el galpón, color blanco' : 'Ej.: para la vacunación de diciembre') + '" oninput="CAMV.nota=this.value">'
+    + '<div id="camErr" class="nota" style="color:#a3282f;margin-top:6px"></div>'
+    + '<div style="margin-top:10px"><button class="prim" onclick="camArmar()">Armar el pedido</button></div>';
+}
+function camListaHtml(){
+  var b = CAMV.busca.trim().toUpperCase(), h = '';
+  camProdVisibles().forEach(function(p){
+    if(b && p.d.toUpperCase().indexOf(b) < 0) return;
+    var k = String(p.k), on = !!CAMV.sel[k], q = CAMV.cant[k] !== undefined ? CAMV.cant[k] : p.q;
+    h += '<div style="display:grid;grid-template-columns:30px minmax(0,1fr) 80px;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--linea)' + (on ? '' : ';color:#8a959e') + '">'
+      + '<input type="checkbox" style="width:24px;height:24px"' + (on ? ' checked' : '') + ' onchange="CAMV.sel[\'' + k + '\']=this.checked?1:0;camPintarLista()">'
+      + '<div style="font-size:15px">' + esc(p.d) + '</div>'
+      + '<input type="number" inputmode="numeric" value="' + esc(q) + '" style="padding:8px;text-align:right" oninput="CAMV.cant[\'' + k + '\']=this.value;if(!CAMV.sel[\'' + k + '\']){CAMV.sel[\'' + k + '\']=1;camPintarLista()}"></div>';
+  });
+  return h || (camProdVisibles().length ? '<div class="nota">No hay productos con ese nombre.</div>' : '');
+}
+function camPintarLista(){ var l = $('camLista'); if(l) l.innerHTML = camListaHtml(); var n = $('camNsel'); if(n) n.textContent = Object.keys(CAMV.sel).filter(function(k){ return CAMV.sel[k]; }).length + ' tildados'; }
+function camTodos(v){ camProdVisibles().forEach(function(p){ CAMV.sel[String(p.k)] = v; }); camPintarLista(); }
+function camAgrAbrir(){ $('camAgr').innerHTML = '<div class="fila" style="margin-top:8px"><input type="text" id="camNd" placeholder="Nombre y presentación"><input type="number" id="camNq" class="angosto" style="width:80px" placeholder="Cant."><button class="sec chico angosto" onclick="camAgrOk()">OK</button></div>'; $('camNd').focus(); }
+function camAgrOk(){ var d = String($('camNd').value || '').trim().toUpperCase(), q = parseFloat($('camNq').value) || 1; if(!d) return;
+  CAMV.extra.push({d:d, q:q}); CAMV.sel['x' + (CAMV.extra.length - 1)] = 1; CAMV.busca = ''; pintarPre(); }
+function camArmar(){
+  var it = [];
+  camProdVisibles().forEach(function(p){ var k = String(p.k); if(!CAMV.sel[k]) return;
+    var q = parseFloat(CAMV.cant[k] !== undefined ? CAMV.cant[k] : p.q) || 1; it.push([p.d, q, typeof p.k === 'number' ? p.k : null]); });
+  if(!it.length){ $('camErr').textContent = 'Tildá al menos un producto.'; return; }
+  var P = {c:camCod(), k:camK(), f:hoyISO(), lim:CAMV.lim || camHoyMas(7), n:String(CAMV.nota || '').trim(), it:it, r:[]};
+  var loc = camLoc(); loc.ped[P.c] = P; camLocGuardar(loc);
+  camEncolar({tipo:'ped', f:P.f, res:'Pedido de presupuesto ' + P.c + ' · ' + it.length + ' productos',
+              x:{c:P.c, k:P.k, f:P.f, lim:P.lim, nota:P.n, it:it.map(function(x){ return [x[0], x[1]]; })}});
+  CAMV.sel = {}; CAMV.cant = {}; CAMV.extra = []; CAMV.nota = ''; CAMV.lim = ''; CAMV.listo = P.c; CAMV.forma = 'link';
+  pintarPre(); try{ window.scrollTo(0, 0); }catch(e){}
+}
+function camListoHtml(){
+  var P = camPedDe(CAMV.listo); if(!P) return '';
+  return '<div class="aviso ver"><b>✔ Pedido ' + esc(P.c) + ' armado: ' + P.it.length + ' productos</b></div>' + camMandarHtml(P)
+    + '<div style="margin-top:8px"><button class="sec" style="width:100%" onclick="CAMV.t=\'mis\';CAMV.ver=\'' + P.c + '\';CAMV.listo=\'\';pintarPre()">Ver el pedido</button></div>';
+}
+function camMandarHtml(P){
+  var msg = CAMV.forma === 'lista' ? camMsgLista(P) : camMsgLink(P);
+  return '<div class="nota" style="margin:8px 0">¿Cómo se lo mandás? Podés usar las dos: a unos el link y a otros la lista. Todas las respuestas caen en el mismo pedido.</div>'
+    + '<div class="tabs"><button class="' + (CAMV.forma !== 'lista' ? 'on' : '') + '" onclick="CAMV.forma=\'link\';pintarPre()">🔗 Mandar link</button><button class="' + (CAMV.forma === 'lista' ? 'on' : '') + '" onclick="CAMV.forma=\'lista\';pintarPre()">📝 Mandar lista</button></div>'
+    + '<div class="nota">' + (CAMV.forma === 'lista' ? 'Para el que prefiere contestar con un mensaje: copia, pone los precios y te lo reenvía. Después pegás la respuesta en «Mis pedidos».' : 'Para el que lo completa en la página: toca el link y pone los precios. Te llega solo.') + '</div>'
+    + '<div style="white-space:pre-wrap;background:#e7f7e2;border:1px solid #bfe3b4;border-radius:12px;padding:10px 12px;font-size:13.5px;margin:8px 0;word-break:break-word;max-height:260px;overflow:auto">' + esc(msg) + '</div>'
+    + '<a href="https://wa.me/?text=' + encodeURIComponent(msg) + '" target="_blank" rel="noopener" style="display:block;text-align:center;background:#25d366;color:#fff;font-weight:700;border-radius:9px;padding:13px;text-decoration:none;font-size:17px">Mandar por WhatsApp</a>'
+    + '<div style="margin-top:8px"><button class="sec chico" onclick="camCopiarMsg(\'' + P.c + '\',this)">Copiar el mensaje</button></div>';
+}
+function camCopiarMsg(c, b){
+  var P = camPedDe(c); if(!P) return;
+  var t = CAMV.forma === 'lista' ? camMsgLista(P) : camMsgLink(P);
+  try{ navigator.clipboard.writeText(t).then(function(){ b.textContent = 'Copiado ✔'; }, function(){ b.textContent = 'No pude copiar'; }); }catch(e){ b.textContent = 'No pude copiar'; }
+}
+function camMisHtml(Ls){
+  if(!Ls.length) return '<div class="nota">Todavía no armaste ningún pedido.</div>';
+  return '<div class="nota" style="margin-bottom:8px">Tocá un pedido para ver quién contestó y elegir a quién comprarle.</div>'
+    + Ls.map(function(P){ return '<div style="border:1px solid var(--linea);border-radius:10px;padding:10px 12px;margin-bottom:8px;cursor:pointer" onclick="CAMV.ver=\'' + P.c + '\';CAMV.pg=0;pintarPre();window.scrollTo(0,0)">'
+      + '<b>Pedido ' + esc(P.c) + '</b> · ' + esc(fcorta(P.f)) + ' <span style="font-size:12px;font-weight:700;border-radius:7px;padding:1px 8px;' + (P.dec ? 'background:#e3f0e3;color:#1f6b3b' : 'background:#fff5d6;color:#6b5a12') + '">' + (P.dec ? 'compra decidida' : 'esperando') + '</span>'
+      + '<div class="nota">' + P.it.length + ' productos · ' + P.r.length + ' respuesta' + (P.r.length === 1 ? '' : 's') + (P.lim ? ' · hasta el ' + esc(fcorta(P.lim)) : '') + '</div></div>'; }).join('');
+}
+function camVerHtml(P){
+  if(!P) return '';
+  var K = camComp(P), R = P.r;
+  var h = '<button class="sec chico" onclick="CAMV.ver=\'\';pintarPre()">← Mis pedidos</button>'
+    + '<h3 style="margin:10px 0 2px">Pedido ' + esc(P.c) + ' · ' + esc(fcorta(P.f)) + '</h3><div class="nota">' + P.it.length + ' productos · ' + R.length + ' respuesta' + (R.length === 1 ? '' : 's') + (P.lim ? ' · hasta el ' + esc(fcorta(P.lim)) : '') + (P.n ? ' · ' + esc(P.n) : '') + '</div>'
+    + '<details style="margin:8px 0"><summary class="nota" style="cursor:pointer">Volver a mandarlo (link o lista)</summary>' + camMandarHtml(P) + '</details>';
+  h += camPegarHtml(P);
+  if(!R.length) return h + '<div class="aviso amar">Todavía no contestó nadie. Las respuestas por el link llegan solas (la oficina te las reenvía en un rato). Las de WhatsApp pegalas con el botón de arriba.</div>';
+  h += '<div style="background:#eef3f9;border-radius:10px;padding:10px 12px;margin-top:10px;font-size:14.5px"><b>Total de cada uno</b> (con su descuento contado):';
+  R.forEach(function(r, j){ h += '<div class="fila" style="margin-top:4px"><span>' + esc(r.nom) + ' <span class="nota">· ' + K.cot[j] + ' de ' + P.it.length + '</span></span><b style="text-align:right">' + money(K.totD[j]) + '</b></div>'; });
+  h += '<div class="fila" style="margin-top:6px;padding-top:6px;border-top:1px solid #c9d6e6"><span>Cada cosa al más barato</span><b style="text-align:right;color:#1f6b3b">' + money(K.totMejor) + '</b></div></div>';
+  h += '<h3 style="margin:14px 0 4px;font-size:16px">Producto por producto</h3>';
+  P.it.forEach(function(x, i){
+    h += '<div style="padding:8px 0;border-top:1px solid var(--linea)"><div style="font-size:14.5px"><b>' + esc(x[0]) + '</b> <span class="nota">· ' + x[1] + '</span></div>';
+    R.forEach(function(r, j){ var c = (r.p || [])[i] || [];
+      h += '<div class="fila" style="font-size:14px' + (K.mejor[i] === j ? ';color:#1f6b3b;font-weight:700' : '') + '"><span>' + (K.mejor[i] === j ? '✔ ' : '') + esc(r.nom) + (c[2] ? ' <span class="nota">(' + esc(c[2]) + ')</span>' : '') + '</span>'
+        + '<span style="text-align:right">' + (c[0] > 0 ? money(c[0]) + ' c/u' : '<span class="nota">' + (c[1] ? 'no tiene' : '—') + '</span>') + '</span></div>'; });
+    h += '</div>';
+  });
+  if(P.dec) h += '<div class="aviso ver"><b>✔ Compra decidida</b><br>' + esc(P.dec.txt) + '</div>';
+  else{
+    h += '<h3 style="margin:14px 0 4px;font-size:16px">¿A quién le comprás?</h3>'
+      + '<button class="prim" style="margin-top:6px;background:#1f6b3b;border-color:#1f6b3b" onclick="camDecidir(\'' + P.c + '\',-1)">Cada cosa al más barato (' + money(K.totMejor) + ')</button>';
+    R.forEach(function(r, j){ h += '<button class="sec" style="width:100%;margin-top:8px" onclick="camDecidir(\'' + P.c + '\',' + j + ')">Todo a ' + esc(r.nom) + ' (' + money(K.totD[j]) + ')</button>'; });
+    h += '<div class="nota" style="margin-top:6px">Al elegir, a la oficina le aparece la decisión en la pestaña Campo.</div>';
+  }
+  return h;
+}
+function camDecidir(c, j){
+  var P = camPedDe(c); if(!P) return;
+  var K = camComp(P), txt;
+  if(j < 0){ var por = {}; P.it.forEach(function(x, i){ var b = K.mejor[i]; if(b >= 0){ var k = P.r[b].nom; por[k] = (por[k] || 0) + 1; } });
+    txt = 'Cada cosa al más barato: ' + Object.keys(por).map(function(k){ return por[k] + ' producto' + (por[k] === 1 ? '' : 's') + ' a ' + k; }).join(', ') + '. Total ' + money(K.totMejor) + '.'; }
+  else txt = 'Todo a ' + P.r[j].nom + '. Total ' + money(K.totD[j]) + '.';
+  if(!confirm(txt + '\n\n¿Lo confirmás? Le llega a la oficina.')) return;
+  var loc = camLoc(); loc.dec[c] = {txt:txt, f:hoyISO()}; camLocGuardar(loc);
+  camEncolar({tipo:'dec', f:hoyISO(), res:'Compra decidida · pedido ' + c, x:{c:c, txt:txt}});
+  pintarPre();
+}
+function camPegarHtml(P){
+  if(CAMV.pg !== P.c) return '<button class="sec" style="width:100%;margin-top:6px" onclick="CAMV.pg=\'' + P.c + '\';CAMV.pgTxt=\'\';CAMV.pgNom=\'\';CAMV.pgLe=null;pintarPre()">📋 Pegar respuesta de WhatsApp</button>';
+  var h = '<div style="border:1px solid var(--linea);border-radius:10px;padding:10px 12px;margin-top:8px"><b>Pegar la respuesta de un proveedor</b>'
+    + '<input type="text" style="margin-top:8px" placeholder="¿De quién es? (nombre del proveedor)" value="' + esc(CAMV.pgNom) + '" oninput="CAMV.pgNom=this.value">'
+    + '<textarea rows="7" style="margin-top:6px;font-size:14px" placeholder="Pegá acá el mensaje que te mandó" oninput="CAMV.pgTxt=this.value">' + esc(CAMV.pgTxt) + '</textarea>'
+    + '<div class="fila" style="margin-top:6px"><button class="prim" onclick="CAMV.pgLe=camLeerResp(camPedDe(\'' + P.c + '\'),CAMV.pgTxt);pintarPre()">Leer</button><button class="sec" onclick="CAMV.pg=0;pintarPre()">Cancelar</button></div>';
+  if(CAMV.pgLe){ var L = CAMV.pgLe, n = L.p.filter(function(x){ return x && x[0] > 0; }).length;
+    h += '<div style="margin-top:10px;font-size:14px"><b>Entendí ' + n + ' precio' + (n === 1 ? '' : 's') + ' de ' + P.it.length + '</b>' + (L.desc ? ' · ' + L.desc + '% contado' : '') + (L.plazo ? ' · plazo ' + esc(L.plazo) : '') + (L.flete ? ' · flete ' + esc(L.flete) : '') + '</div>';
+    P.it.forEach(function(x, i){ var c = L.p[i], malo = L.malos.indexOf(i) >= 0;
+      h += '<div class="fila" style="font-size:13px;padding:3px 6px;border-radius:6px' + (malo ? ';background:#fff5d6' : '') + '"><span>' + (i + 1) + ') ' + esc(x[0]) + '</span><span style="text-align:right">' + (c && c[0] > 0 ? money(c[0]) : (c && c[1] ? 'no tiene' : (malo ? 'no entendí' : '—'))) + '</span></div>'; });
+    if(L.malos.length) h += '<div class="nota" style="color:#6b5a12">Lo amarillo no lo pude leer. Si querés, corregí el mensaje de arriba y tocá «Leer» de nuevo.</div>';
+    h += '<div id="camPgErr" class="nota" style="color:#a3282f"></div><button class="prim" style="margin-top:8px;background:#1f6b3b;border-color:#1f6b3b" onclick="camPegarOk(\'' + P.c + '\')">Está bien, guardar</button>';
+  }
+  return h + '</div>';
+}
+function camPegarOk(c){
+  var P = camPedDe(c), L = CAMV.pgLe, e = $('camPgErr');
+  var nom = String(CAMV.pgNom || '').trim();
+  if(!nom){ e.textContent = 'Poné de quién es la respuesta.'; return; }
+  if(!L.p.some(function(x){ return x && x[0] > 0; })){ e.textContent = 'No encontré ningún precio. Fijate que tenga los números de renglón (1), 2)…).'; return; }
+  var r = {nom:nom, tel:'', desc:L.desc || 0, plazo:L.plazo, flete:L.flete, por:'wa', p:L.p.map(function(x){ return x || [null, 0, '']; })};
+  var loc = camLoc(); loc.resp[c] = (loc.resp[c] || []).filter(function(x){ return String(x.nom).toLowerCase() !== nom.toLowerCase(); }); loc.resp[c].push(r); camLocGuardar(loc);
+  camEncolar({tipo:'resp', f:hoyISO(), res:'Respuesta de ' + nom + ' · pedido ' + c, x:{c:c, k:P.k, f:P.f, it:P.it.map(function(x){ return [x[0], x[1]]; }), nom:nom, desc:r.desc, plazo:r.plazo, flete:r.flete, p:r.p}});
+  CAMV.pg = 0; CAMV.pgLe = null; pintarPre();
+}
+/* ---- gastos del campo ---- */
+function camRubUso(){ try{ return JSON.parse(lsGet(LS_RUBUSO) || '{}'); }catch(e){ return {}; } }
+function pintarCam(){
+  var d = $('cCam'); if(!d || !G || !G.cam || !G.cam.cam) return;
+  var E = G.cam.emps || ['CASABLANCA', 'MARTÍN CASTRO'], U = camRubUso();
+  var rubs = (G.cam.rub || []).slice().sort(function(a, b){ return (U[b] || 0) - (U[a] || 0); });
+  if(!CAMV.emp && E.length === 1) CAMV.emp = E[0];
+  var h = '<b>Gasto del campo</b><div class="nota">Lo que se gastó en el campo: remedios, jornales, combustible, alambre, repuestos, pintura, lo que sea. Con foto del ticket si querés.</div>'
+    + '<label>¿De qué empresa?</label><div class="nota" style="margin:-2px 0 6px">Si un ticket es de las dos empresas, cargalo dos veces: uno por empresa, cada uno con su parte.</div><div class="fila">' + E.map(function(e){ return '<button class="' + (CAMV.emp === e ? 'prim' : 'sec') + '" style="padding:12px 6px" onclick="CAMV.emp=\'' + esc(e) + '\';pintarCam()">' + esc(e) + '</button>'; }).join('') + '</div>'
+    + '<label for="caRub">¿A qué corresponde?</label><select id="caRub">' + rubs.map(function(r){ return '<option' + (r === CAMV.rub ? ' selected' : '') + '>' + esc(r) + '</option>'; }).join('') + '</select>'
+    + '<label for="caF">Fecha</label><input type="date" id="caF" value="' + hoyISO() + '">'
+    + '<label for="caD">Detalle</label><input type="text" id="caD" placeholder="qué compraste o qué se pagó, dónde">'
+    + '<label for="caI">Importe</label><input type="text" id="caI" inputmode="decimal" placeholder="$" style="font-size:24px">'
+    + '<label for="caFoto">Foto del ticket (opcional)</label><input type="file" id="caFoto" accept="image/*" onchange="FOTOCAM=this.files&&this.files[0]||null;$(\'caFotoV\').innerHTML=FOTOCAM?\'<span class=nota>Foto lista · \'+Math.round(FOTOCAM.size/1024)+\' KB</span>\':\'\'"><div id="caFotoV" style="margin-top:6px"></div>'
+    + '<div style="margin-top:12px"><button class="prim" onclick="camGuardarGasto()">Guardar el gasto</button></div>';
+  var ug = G.cam.ug || [];
+  if(ug.length) h += '<div class="nota" style="margin-top:12px"><b>Lo último que ya está en la oficina:</b><br>' + ug.map(function(g){ return esc(fcorta(g[0])) + ' · ' + esc(g[2]) + (g[3] ? ' · ' + esc(g[3]) : '') + ' · ' + money(g[4]); }).join('<br>') + '</div>';
+  d.innerHTML = h;
+}
+async function camGuardarGasto(){
+  var E = G.cam.emps || [];
+  if(!CAMV.emp){ alert('Elegí de qué empresa es.'); return; }
+  var rub = $('caRub').value, f = $('caF').value || hoyISO(), d = String($('caD').value || '').trim();
+  var i = plataApp($('caI').value);
+  if(!(i > 0)){ alert('Poné el importe.'); return; }
+  if(!FOTOCAM && !confirm('Vas a guardar el gasto SIN foto del ticket.\n\n¿Lo guardo igual?')) return;
+  CAMV.rub = rub;
+  var U = camRubUso(); U[rub] = (U[rub] || 0) + 1; lsSet(LS_RUBUSO, JSON.stringify(U));
+  var ok = await camEncolar({tipo:'gcam', f:f, i:Math.round(i * 100) / 100, cat:rub, res:'Campo · ' + rub + ' · ' + CAMV.emp,
+                             x:{f:f, emp:CAMV.emp, rub:rub, d:d, i:Math.round(i * 100) / 100}}, FOTOCAM);
+  if(!ok) return;
+  FOTOCAM = null; pintarCam();
+  alert('Listo, guardado. Sale para la oficina apenas haya señal.');
+}
+
+
+/* ---- v287: gastos del edificio y de seguridad (pintura, arreglos, matafuegos…) ----
+   [stated] 20/11/2026: lo del edificio y la seguridad va en esta app; el 308 carga solo lo de las acciones.
+   Viaja como tipo 'gemp' con la foto de la boleta, igual que un gasto del campo, y en la oficina entra solo a
+   «Costos y margen → Gastos», rubro «Edilicio y mantenimiento» o «Seguridad e higiene». */
+var FOTOEMP = null, EMPV = {rub:'edi', que:'', don:'', f:'', d:'', pv:'', i:''};
+var EMP_QUE = {edi:['Pintura', 'Electricidad', 'Plomería', 'Albañilería', 'Techo', 'Limpieza', 'Cerrajería', 'Otro'],
+               seg:['Matafuegos', 'Botiquín', 'Señalización', 'Ropa y protección', 'Cámaras y alarma', 'Fumigación', 'Otro']};
+var EMP_DON = ['Depósito', 'Oficina', 'Playón', 'Otro'];
+function pintarEmp(){
+  var d = $('cEmp'); if(!d) return;
+  var Q = EMP_QUE[EMPV.rub] || EMP_QUE.edi;
+  function chips(L, k){ return '<div class="fila" style="flex-wrap:wrap">' + L.map(function(q){ return '<button class="' + (EMPV[k] === q ? 'prim' : 'sec') + ' chico" style="margin:2px;flex:0 0 auto" onclick="EMPV.' + k + '=\'' + esc(q) + '\';pintarEmp()">' + esc(q) + '</button>'; }).join('') + '</div>'; }
+  var h = '<b>Gasto del edificio o de seguridad</b><div class="nota">Pintura, arreglos, electricidad, matafuegos… lo que se gasta en el depósito o la oficina, no en los vehículos. Con foto de la boleta.</div>'
+    + '<label>¿De qué es?</label><div class="fila">' + [['edi', '🏢 Edificio y mantenimiento'], ['seg', '🧯 Seguridad e higiene']].map(function(r){ return '<button class="' + (EMPV.rub === r[0] ? 'prim' : 'sec') + '" style="padding:12px 6px" onclick="EMPV.rub=\'' + r[0] + '\';EMPV.que=\'\';pintarEmp()">' + r[1] + '</button>'; }).join('') + '</div>'
+    + '<label>¿Qué fue?</label>' + chips(Q, 'que')
+    + '<label>¿Dónde?</label>' + chips(EMP_DON, 'don')
+    + '<label for="emF">Fecha</label><input type="date" id="emF" value="' + esc(EMPV.f || hoyISO()) + '" onchange="EMPV.f=this.value">'
+    + '<label for="emD">Detalle</label><input type="text" id="emD" value="' + esc(EMPV.d) + '" oninput="EMPV.d=this.value" placeholder="qué se hizo o qué se compró">'
+    + '<label for="emP">Proveedor (opcional)</label><input type="text" id="emP" value="' + esc(EMPV.pv) + '" oninput="EMPV.pv=this.value" placeholder="dónde se compró o quién lo hizo">'
+    + '<label for="emI">Importe</label><input type="text" id="emI" inputmode="decimal" value="' + esc(EMPV.i) + '" oninput="EMPV.i=this.value" placeholder="$" style="font-size:24px">'
+    + '<label for="emFoto">Foto de la boleta</label><input type="file" id="emFoto" accept="image/*" onchange="FOTOEMP=this.files&&this.files[0]||null;$(\'emFotoV\').innerHTML=FOTOEMP?\'<span class=nota>Foto lista · \'+Math.round(FOTOEMP.size/1024)+\' KB</span>\':\'\'"><div id="emFotoV" style="margin-top:6px">' + (FOTOEMP ? '<span class="nota">Foto lista · ' + Math.round(FOTOEMP.size / 1024) + ' KB</span>' : '') + '</div>'
+    + '<div style="margin-top:12px"><button class="prim" onclick="empGuardar()">Guardar el gasto</button></div>';
+  var ue = (G && G.ue) || [];
+  if(ue.length) h += '<div class="nota" style="margin-top:12px"><b>Lo último que ya está en la oficina:</b><br>' + ue.map(function(g){ return esc(fcorta(g.f)) + ' · ' + esc(g.d) + ' · ' + money(g.i); }).join('<br>') + '</div>';
+  d.innerHTML = h;
+}
+async function empGuardar(){
+  if(!EMPV.que){ alert('Elegí qué fue.'); return; }
+  if(!EMPV.don){ alert('Elegí dónde fue.'); return; }
+  var i = plataApp(EMPV.i);
+  if(!(i > 0)){ alert('Poné el importe.'); return; }
+  if(!FOTOEMP && !confirm('Vas a guardar el gasto SIN foto de la boleta.\n\n¿Lo guardo igual?')) return;
+  var f = EMPV.f || hoyISO(), rt = EMPV.rub === 'seg' ? 'Seguridad e higiene' : 'Edificio y mantenimiento';
+  var x = {f:f, rub:EMPV.rub, que:EMPV.que, don:EMPV.don, d:String(EMPV.d || '').trim().slice(0, 200), pv:String(EMPV.pv || '').trim().slice(0, 80), i:Math.round(i * 100) / 100};
+  var ok = await camEncolar({tipo:'gemp', f:f, i:x.i, cat:rt, res:rt + ' · ' + EMPV.que + ' · ' + EMPV.don, x:x}, FOTOEMP);
+  if(!ok) return;
+  FOTOEMP = null; EMPV = {rub:EMPV.rub, que:'', don:'', f:'', d:'', pv:'', i:''}; pintarEmp();
+  alert('Listo, guardado. Sale para la oficina apenas haya señal.');
+}
+function camPintarTodo(){ if(TAB === 'pre') pintarPre(); if(TAB === 'cam') pintarCam(); }
+
+function irTab(t){
+  /* v280: tambien las solapas del campo; «solo lo del campo» esconde los vehiculos */
+  var so = camSolo(), hp = camPreOn(), hc = !!(G && G.cam && G.cam.cam);
+  if(t !== 'pre' && t !== 'cam' && !(t === 'emp' && !so && !SOLOVER)){
+    if(so) t = hp ? 'pre' : 'cam';
+    else if(SOLOVER) t = 'ven';
+  }
+  if(esFle()) t = 'com';
+  TAB = t;
+  function bt(id, k, vis){ var b = $(id); if(!b) return; b.className = !vis ? 'oculto' : (t === k ? 'on' : ''); }
+  bt('tbCom', 'com', !so && !SOLOVER); bt('tbGas', 'gas', !so && !SOLOVER); bt('tbVen', 'ven', !so);
+  bt('tbPre', 'pre', hp); bt('tbCam', 'cam', hc); bt('tbEmp', 'emp', !so && !SOLOVER);
+  [['com','cCom'],['gas','cGas'],['ven','cVen'],['pre','cPre'],['cam','cCam'],['emp','cEmp']].forEach(function(z){ var c = $(z[1]); if(c) c.className = 'caja' + (t === z[0] ? '' : ' oculto'); });
+  if(esFle()){ ['tbGas','tbVen','tbPre','tbCam','tbEmp'].forEach(function(id){ var b = $(id); if(b) b.className = 'oculto'; }); }
+  if(t === 'ven') pintarVenc();
+  if(t === 'pre') pintarPre();
+  if(t === 'cam') pintarCam();
+  if(t === 'emp') pintarEmp();
+  try{ window.scrollTo(0,0); }catch(e){}
+}
+
+/* ---- los tanques (v191) ----
+   [stated] 27/10/2026: «que los dos supervisores que tienen el telefono…
+   controlen los litros de los tanques… los viernes que les salte… se pone
+   exacto los litros como figura en el tanque, pasan el cambio y queda
+   registrado en el sistema». Dos tanques: Euro y Comun. */
+var LS_TQ = 'flota_tq_ult', LS_TQC = 'flota_tq_ctl';
+function tqLista(){ return (G && G.tqN && G.tqN.length) ? G.tqN : [['euro','Euro'],['comun','Común']]; }
+function tqNom(k){ var n = k; tqLista().forEach(function(x){ if(x[0] === k) n = x[1]; }); return n; }
+function llenarTanques(){
+  var s = $('cvTq'); if(!s) return;
+  var ult = lsGet(LS_TQ) || '';
+  s.innerHTML = '<option value="">elegí el tanque</option>' + tqLista().map(function(x){
+    return '<option value="' + esc(x[0]) + '"' + (x[0] === ult ? ' selected' : '') + '>' + esc(x[1]) + '</option>'; }).join('');
+  /* el fletero lo elige cada vez: no queda marcado el de la vez anterior */
+  if(esFle()){ s.value = ''; fleBotones(); }
+}
+/* el ultimo viernes (hoy, si hoy es viernes) */
+function tqViernes(){
+  var d = new Date(); d.setHours(12,0,0,0);
+  var back = (d.getDay() - 5 + 7) % 7;
+  d.setDate(d.getDate() - back);
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+/* el ultimo control que se sabe: el que mando este telefono o el que dice la oficina */
+function tqUltimo(){
+  var f = lsGet(LS_TQC) || '';
+  var U = (G && G.tqU) || {};
+  Object.keys(U).forEach(function(k){ if(U[k] && U[k].f && U[k].f > f) f = U[k].f; });
+  return f;
+}
+function tqToca(){ return tqUltimo() < tqViernes(); }
+function pintarTanques(){
+  var d = $('cTan'); if(!d) return;
+  if(!G || !G.tq || SOLOVER){ d.className = 'caja oculto'; d.innerHTML = ''; return; }
+  var U = G.tqU || {}, toca = tqToca();
+  var h = '<b>🛢 Control de los tanques</b>';
+  if(toca) h += '<div class="aviso amar" style="margin:8px 0"><b>' + (tqViernes() === hoyISO() ? 'Es viernes: controlá los tanques.' : 'Quedó pendiente el control del viernes ' + fcorta(tqViernes()) + '.')
+              + '</b> Poné los litros que marca cada uno y mandalo. El programa arranca la cuenta de ese número.</div>';
+  var ul = tqLista().map(function(x){ var u = U[x[0]]; return u ? x[1] + ' ' + numAR(u.l) + ' L el ' + fcorta(u.f) + (u.q ? ' (' + u.q + ')' : '') : ''; })
+                    .filter(function(s){ return s; });
+  h += '<div class="nota" style="margin:4px 0">' + (ul.length ? 'Último control: ' + esc(ul.join(' · ')) : 'Todavía no hay ningún control.') + '</div>';
+  if(!toca && !TQABIERTO){
+    d.className = 'caja';
+    d.innerHTML = h + '<button class="sec chico" onclick="TQABIERTO=1;pintarTanques()">Controlar ahora</button>';
+    return;
+  }
+  h += '<label for="tqF">Fecha</label><input type="date" id="tqF" value="' + hoyISO() + '">';
+  tqLista().forEach(function(x){
+    h += '<label for="tq_' + esc(x[0]) + '">Tanque ' + esc(x[1]) + ': litros que marca</label>'
+       + '<input type="number" id="tq_' + esc(x[0]) + '" inputmode="decimal" step="1" placeholder="por ejemplo 1850">';
+  });
+  h += '<label for="tqD">Nota (opcional)</label><input type="text" id="tqD" placeholder="algo que haya que saber">'
+     + '<div style="margin-top:12px"><button class="prim" onclick="guardarTanques()">Mandar el control</button></div>';
+  d.className = 'caja'; d.innerHTML = h;
+}
+var TQABIERTO = 0;
+async function guardarTanques(){
+  var f = ($('tqF')||{}).value || hoyISO(), t = {}, hay = 0, txt = [];
+  tqLista().forEach(function(x){
+    var v = String((($('tq_' + x[0])||{}).value) || '').replace(',', '.').trim();
+    if(v === '') return;
+    var n = parseFloat(v);
+    if(!(n >= 0)) return;
+    t[x[0]] = Math.round(n); hay = 1; txt.push(x[1] + ': ' + numAR(Math.round(n)) + ' L');
+  });
+  if(!hay){ alert('Poné los litros de al menos un tanque.'); return; }
+  if(!confirm('Mandar el control del ' + fcorta(f) + '\n\n' + txt.join('\n') + '\n\n¿Está bien?')) return;
+  FOTO = null;
+  if(!(await encolar({tipo:'tan', f:f, t:t, d:String(($('tqD')||{}).value || '')}))) return;
+  lsSet(LS_TQC, f);
+  TQABIERTO = 0;
+  pintarTanques();
+  alert('Listo, el control salió para la oficina.');
+}
+
+/* ---- guardar ---- */
+async function encolar(o){
+  o.id = nuevoId();
+  if(FOTO){
+    try{ o.foto = await achicarFoto(FOTO); }catch(e){ o.foto = FOTO; }
+  }
+  try{ await colaGuardar(o); }
+  catch(e){
+    /* algunos teléfonos no aceptan guardar el Blob: va como texto */
+    if(o.foto){
+      try{
+        var dat = await new Promise(function(res,rej){ var fr=new FileReader(); fr.onload=function(){res(fr.result);}; fr.onerror=rej; fr.readAsDataURL(o.foto); });
+        delete o.foto; o.fotoTxt = dat;
+        await colaGuardar(o);
+      }catch(e2){ alert('No pude guardar la carga en el teléfono: ' + (e2.message||e2)); return false; }
+    } else { alert('No pude guardar la carga en el teléfono: ' + (e.message||e)); return false; }
+  }
+  await colaLeer(); pintarCola(); pintarHist();
+  flush();
+  return true;
+}
+async function guardarCombustible(){
+  var vid = $('cvV').value, f = $('cvF').value || hoyISO();
+  var km = parseInt($('cvKm').value, 10) || 0;
+  var l = parseFloat(String($('cvL').value).replace(',','.')) || 0;
+  if(!vid){ alert('Elegí el vehículo.'); return; }
+  var tq = ($('cvTq')||{}).value || '';
+  if(!tq){ alert('Elegí de qué tanque salió.'); return; }
+  if(!(l > 0)){ alert('Poné cuántos litros le cargaste.'); return; }
+  var ot = esOtroV(vid), vn = ot ? String(($('cvOtro')||{}).value || '').trim().slice(0, 60) : '';
+  if(ot) km = 0;
+  var a = ot ? '' : avisoKm(vid, km);
+  if(a && !confirm(a + '\n\n¿Lo guardo igual?')) return;
+  FOTO = null;
+  var oc = {tipo:'com', veh:vid, f:f, km:km, l:Math.round(l*100)/100, tq:tq};
+  if(vn) oc.vn = vn;
+  if(!(await encolar(oc))) return;
+  lsSet(LS_TQ, tq);
+  if(km > 0 && !ot) ultPoner(vid, km, f);
+  $('cvKm').value = ''; $('cvL').value = ''; $('cvAviso').innerHTML = '';
+  if($('cvOtro')) $('cvOtro').value = '';
+  if(esFle()){ fleVehDefecto(); var s2 = $('cvTq'); if(s2) s2.value = ''; fleBotones(); alert('✅ Carga guardada.'); }
+  pintarUlt();
+}
+/* ---- una compra para VARIOS vehiculos ----
+   Se tildan, se reparte en partes iguales y se puede tocar el de cada uno.
+   Se manda un gasto POR VEHICULO con el mismo gr, asi el costo por kilometro
+   de cada uno sale bien y la oficina igual sabe que fue una sola factura. */
+var VSEL = {}, VIMP = {}, VMANO = {};
+function variosOn(){ var e = $('gvVarios'); return !!(e && e.checked); }
+function pintarVarios(){
+  var caja = $('gvVariosCaja');
+  if(!caja) return;
+  caja.className = variosOn() ? '' : 'oculto';
+  var lab = $('gvV'); if(lab) lab.disabled = variosOn();
+  if(!variosOn()){ $('gvSuma').innerHTML = ''; return; }
+  var l = (G && G.veh || []);
+  $('gvLista').innerHTML = l.map(function(v){
+    var on = !!VSEL[v.id];
+    return '<div style="display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid #eef1f4">'
+         + '<input type="checkbox" style="width:auto"' + (on ? ' checked' : '') + ' onchange="vTildar(' + JSON.stringify(String(v.id)) + ', this.checked)">'
+         + '<div style="flex:1;font-size:14.5px">' + esc(v.nom) + (v.pat ? ' · ' + esc(v.pat) : '') + '</div>'
+         + (on ? '<input type="number" inputmode="decimal" step="0.01" style="width:110px;text-align:right;padding:6px" value="'
+                 + (Number(VIMP[v.id])||0) + '" onchange="vImp(' + JSON.stringify(String(v.id)) + ', this.value)">' : '')
+         + '</div>';
+  }).join('');
+  vSuma();
+}
+function vTildar(id, on){
+  if(on) VSEL[id] = 1; else { delete VSEL[id]; delete VIMP[id]; delete VMANO[id]; }
+  vRepartir();
+}
+/* al fijar uno a mano se reparte el resto entre los demas, si no la suma
+   deja de dar el importe de la factura sin que se note */
+function vImp(id, t){ VIMP[id] = parseFloat(String(t).replace(',','.')) || 0; VMANO[id] = 1; vRepartir(); }
+function vIguales(){ VMANO = {}; vRepartir(); }
+function vRepartir(){
+  var tot = parseFloat(String($('gvI').value).replace(',','.')) || 0;
+  var ids = Object.keys(VSEL), fijo = 0, libres = [];
+  ids.forEach(function(id){ if(VMANO[id]) fijo += Number(VIMP[id])||0; else libres.push(id); });
+  var resto = tot - fijo;
+  if(libres.length){
+    var c = Math.round((resto/libres.length)*100)/100;
+    libres.forEach(function(id, k){
+      VIMP[id] = (k === libres.length-1) ? Math.round((resto - c*(libres.length-1))*100)/100 : c;
+    });
+  }
+  pintarVarios();
+}
+function vSuma(){
+  var tot = parseFloat(String($('gvI').value).replace(',','.')) || 0;
+  var s = 0; Object.keys(VSEL).forEach(function(id){ s += Number(VIMP[id])||0; });
+  s = Math.round(s*100)/100;
+  var dif = Math.round((tot - s)*100)/100, n = Object.keys(VSEL).length;
+  var e = $('gvSuma');
+  if(!e) return;
+  e.innerHTML = n
+    ? (n + ' vehículo(s) · reparte <b>$ ' + numAR(s) + '</b> de $ ' + numAR(tot)
+       + (Math.abs(dif) > 0.009 ? ' <b style="color:#a3282f">(' + (dif>0?'faltan':'sobran') + ' $ ' + numAR(Math.abs(dif)) + ')</b>'
+                                : ' <b style="color:#1f6b3b">cierra</b>')
+       + (Object.keys(VMANO).length ? ' · <a href="#" onclick="vIguales();return false">volver a partes iguales</a>' : ''))
+    : 'Todavía no tildaste ninguno.';
+}
+async function guardarGasto(){
+  var vid = $('gvV').value, f = $('gvF').value || hoyISO();
+  var cat = $('gvC').value, d = String($('gvD').value||'').trim();
+  var i = parseFloat(String($('gvI').value).replace(',','.')) || 0;
+  var km = parseInt($('gvKm').value, 10) || 0;
+  if(!(i > 0)){ alert('Poné el importe.'); return; }
+  if(variosOn()){
+    var ids = Object.keys(VSEL);
+    if(!ids.length){ alert('Tildá los vehículos que entran en esta compra.'); return; }
+    var s = 0; ids.forEach(function(id){ s += Number(VIMP[id])||0; });
+    s = Math.round(s*100)/100;
+    if(Math.abs(i - s) > 0.009 && !confirm('Lo repartido no da el importe: $ ' + numAR(s) + ' contra $ ' + numAR(i) + '.\n\n¿Lo mando igual?')) return;
+    if(!FOTO && !confirm('Vas a guardar el gasto SIN foto del ticket.\n\n¿Lo guardo igual?')) return;
+    var gr = 'g' + Date.now().toString(36);
+    var puestos = 0;
+    for(var k = 0; k < ids.length; k++){
+      var im = Math.round((Number(VIMP[ids[k]])||0)*100)/100;
+      if(!(im > 0)) continue;
+      /* la foto va con el primero nomas: es una sola factura */
+      if(puestos > 0) FOTO = null;
+      if(!(await encolar({tipo:'gas', veh:ids[k], f:f, cat:cat, d:d, i:im, km:0, gr:gr, grn:ids.length, grt:Math.round(i*100)/100}))) return;
+      puestos++;
+    }
+    VSEL = {}; VIMP = {}; VMANO = {};
+    $('gvVarios').checked = false;
+    $('gvD').value = ''; $('gvI').value = ''; $('gvKm').value = ''; $('gvFoto').value = ''; $('gvFotoV').innerHTML = ''; FOTO = null;
+    pintarVarios();
+    alert('Listo. Se mandaron ' + puestos + ' gastos de la misma factura.');
+    return;
+  }
+  if(!vid){ alert('Elegí el vehículo.'); return; }
+  if(gastoPideKm() && !km && !confirm('No pusiste el odómetro.\n\nSin eso la oficina no puede saber para cuándo es el próximo service.\n\n¿Lo guardo igual?')) return;
+  if(!FOTO && !confirm('Vas a guardar el gasto SIN foto del ticket.\n\n¿Lo guardo igual?')) return;
+  if(!(await encolar({tipo:'gas', veh:vid, f:f, cat:cat, d:d, i:Math.round(i*100)/100, km:km}))) return;
+  if(km > 0 && vid !== '__DEP__') ultPoner(vid, km, f);
+  $('gvD').value = ''; $('gvI').value = ''; $('gvKm').value = ''; $('gvFoto').value = ''; $('gvFotoV').innerHTML = ''; FOTO = null;
+}
+
+/* ---- probar la conexión ---- */
+async function probar(){
+  var d = $('diag'); d.innerHTML = 'Probando…';
+  var l = [];
+  function ok(t){ l.push('✔ ' + t); }
+  function mal(t,e){ l.push('✘ <b>' + t + '</b>' + (e ? ' — ' + esc(String(e.message||e)) : '')); }
+  try{
+    (location.protocol === 'https:') ? ok('abierta por el link') : mal('NO está abierta por el link (por eso puede fallar todo)');
+    (typeof indexedDB !== 'undefined') ? ok('el teléfono deja guardar') : mal('el teléfono no deja guardar');
+    (crypto && crypto.subtle) ? ok('puede cifrar') : mal('no puede cifrar');
+    (typeof firebase !== 'undefined') ? ok('cargaron los programas de Google') : mal('no cargaron los programas de Google');
+    if(!conectarFB()) mal('no conecta con la oficina');
+    else{
+      ok('conecta con la oficina');
+      /* La app MANDA, no lee. Las reglas de Firebase le dan permiso para
+         escribir y se lo NIEGAN para leer, a proposito: si el telefono se
+         pierde, el que lo encuentre no puede sacar nada. Por eso probar la
+         lectura daba «Missing or insufficient permissions» y parecia roto
+         cuando en realidad estaba bien. Ahora se prueba lo que importa. */
+      try{ await conTope(sesion(), 15000, 'entrar'); ok('entró'); }catch(e){ mal('no pudo entrar', e); }
+      l.push('&nbsp;&nbsp;<span style="color:#65726b;font-size:13px">La app manda pero no lee: es a propósito. '
+           + 'Si probás la lectura, Google contesta que no tiene permiso — y eso está bien.</span>');
+      if(COLA.length) l.push('&nbsp;&nbsp;<span style="color:#8a6d1a">Hay ' + COLA.length
+           + (COLA.length === 1 ? ' carga esperando salir.' : ' cargas esperando salir.') + '</span>');
+      else l.push('&nbsp;&nbsp;<span style="color:#1f6b3b">No quedó nada esperando: salió todo.</span>');
+    }
+  }catch(e){ mal('error general', e); }
+  if(ULTERR) l.push('<span style="color:#a3282f">Último error al mandar: ' + esc(ULTERR) + '</span>');
+  d.innerHTML = l.join('<br>');
+}
+
+/* ===== VENCIMIENTOS Y MANTENIMIENTO ================================
+   Ya no es solo mirar: acá se renuevan fechas, se carga el service que
+   se hizo y se cambian cubiertas. Cada cambio sale por el mismo sobre
+   cifrado que una carga de gasoil y la oficina lo acepta en el buzón.
+   Lo que NO viaja: DNI ni número de trámite. Eso se queda en la oficina. */
+var VE_CAMPOS = [
+  {k:'rt',        lab:'Revisión técnica', ab:'RTO',       ren:12},
+  {k:'senasa',    lab:'SENASA',           ab:'SENASA',    ren:12},
+  {k:'seguro',    lab:'Seguro',           ab:'SEGURO',    ren:12},
+  {k:'habctes',   lab:'Hab. Corrientes',  ab:'HAB CTES',  ren:12},
+  {k:'matafuego', lab:'Matafuego',        ab:'MATAFUEGO', ren:12},
+  {k:'servFecha', lab:'Service',          ab:'SERVICE',   ren:6},
+  {k:'flotillero',lab:'Descuento flotillero', ab:'FLOT',  ren:12}
+];
+var VE_DOCS = [
+  {k:'carnet',  lab:'Carnet de conductor', ab:'CARNET',      ren:60},
+  {k:'libreta', lab:'Libreta sanitaria',   ab:'LIBRETA',     ren:24},
+  {k:'psico',   lab:'Psicofísico',         ab:'PSICOFÍSICO', ren:12},
+  {k:'curso',   lab:'Curso',               ab:'CURSO',       ren:12},
+  {k:'linti',   lab:'LINTI',               ab:'LINTI',       ren:12}
+];
+var VE_TIPOS = {
+  reparto:{campos:['rt','senasa','seguro','habctes','matafuego','servFecha'], un:'km'},
+  camion:{campos:['rt','senasa','seguro','matafuego','servFecha'], un:'km'},
+  acoplado:{campos:['rt','senasa','seguro','matafuego'], un:''},
+  camioneta:{campos:['rt','seguro','matafuego','servFecha'], un:'km'},
+  autoelevador:{campos:['matafuego'], un:'hs'},
+  otro:{campos:['matafuego','servFecha','flotillero'], un:''}
+};
+var VE_POS = {
+  camioneta:[['DI','Del. izq.'],['DD','Del. der.'],['TI','Tras. izq.'],['TD','Tras. der.'],['AUX','Auxilio']],
+  reparto:[['DI','Del. izq.'],['DD','Del. der.'],['TIA','Tras. izq. afuera'],['TII','Tras. izq. adentro'],['TDI','Tras. der. adentro'],['TDA','Tras. der. afuera'],['AUX','Auxilio']],
+  camion:[['DI','Del. izq.'],['DD','Del. der.'],['TIA','Tras. izq. afuera'],['TII','Tras. izq. adentro'],['TDI','Tras. der. adentro'],['TDA','Tras. der. afuera'],['AUX','Auxilio']],
+  acoplado:[['1IA','Eje 1 izq. af.'],['1II','Eje 1 izq. ad.'],['1DI','Eje 1 der. ad.'],['1DA','Eje 1 der. af.'],
+            ['2IA','Eje 2 izq. af.'],['2II','Eje 2 izq. ad.'],['2DI','Eje 2 der. ad.'],['2DA','Eje 2 der. af.'],['AUX','Auxilio']],
+  autoelevador:[], otro:[]
+};
+var VENSUB = 'fechas', VENQ = '';
+var VE_ROLES = ['Empleado','Dueño','Chofer','Depósito','Otro'];
+function vnRol(e){ return String((e && e.rol) || 'Empleado'); }
+var VE_ROLES_PL = {'Empleado':'Empleados','Dueño':'Dueños','Chofer':'Choferes','Depósito':'Depósito','Otro':'Otros'};
+function vnRolPl(r){ return VE_ROLES_PL[r] || r; }
+
+function ven(){ return (G && G.ven) || {vehiculos:[], empleados:[], servicios:[], cfg:{urg:7,prox:30,cubKm:60000,cubAnios:5}}; }
+function vnCfg(){ return ven().cfg || {urg:7,prox:30,cubKm:60000,cubAnios:5}; }
+function vnDias(f){
+  var h = new Date(hoyISO() + 'T00:00:00'), d = new Date(String(f) + 'T00:00:00');
+  return Math.round((d - h) / 86400000);
+}
+function vnEstado(n){ var c = vnCfg(); return n < 0 ? 'roj' : n <= c.urg ? 'roj' : n <= c.prox ? 'amar' : ''; }
+function vnTxt(n){
+  if(n < 0){ var a = -n; if(a >= 365){ var y = Math.floor(a/365); return 'hace ' + y + (y===1?' año':' años'); } return 'VENCIDO hace ' + a + (a===1?' día':' días'); }
+  if(n === 0) return 'VENCE HOY';
+  if(n === 1) return 'vence mañana';
+  if(n >= 365){ var z = Math.floor(n/365); return 'en ' + z + (z===1?' año':' años'); }
+  return 'en ' + n + (n===1?' día':' días');
+}
+function vnSuma(s,m){
+  var d = s ? new Date(s + 'T00:00:00') : new Date(hoyISO() + 'T00:00:00');
+  var n = new Date(d.getFullYear(), d.getMonth()+m, d.getDate());
+  return n.getFullYear() + '-' + ('0'+(n.getMonth()+1)).slice(-2) + '-' + ('0'+n.getDate()).slice(-2);
+}
+function vnNomVeh(v){ return (v.den ? v.den + ' ' : '') + (v.veh || ''); }
+function vnTipo(v){ return VE_TIPOS[v.tipo] || VE_TIPOS.otro; }
+function vnPos(v){ return VE_POS[v.tipo] || []; }
+function vnLabPos(v,k){ var l = k; vnPos(v).forEach(function(p){ if(p[0] === k) l = p[1]; }); return l; }
+function vnObj(t,id){
+  var l = t === 'veh' ? ven().vehiculos : ven().empleados;
+  for(var i=0;i<l.length;i++) if(String(l[i].id) === String(id)) return l[i];
+  return null;
+}
+function vnDef(t,k){
+  var l = t === 'veh' ? VE_CAMPOS : VE_DOCS;
+  for(var i=0;i<l.length;i++) if(l[i].k === k) return l[i];
+  return null;
+}
+/* lo que hay que mirar, ordenado por el que vence primero */
+function vnItems(){
+  var V = ven(), l = [];
+  (V.vehiculos||[]).forEach(function(v){
+    if(v.activo === false) return;
+    vnTipo(v).campos.forEach(function(k){
+      if(v.sinAviso && v.sinAviso[k]) return;
+      if(!v[k]) return;
+      var d = vnDef('veh',k);
+      l.push({t:'veh', id:v.id, campo:k, lab:d?d.lab:k, quien:vnNomVeh(v), sub:v.pat||'', f:v[k], n:vnDias(v[k])});
+    });
+  });
+  (V.empleados||[]).forEach(function(e){
+    if(e.activo === false) return;
+    VE_DOCS.forEach(function(c){
+      if(e.sinAviso && e.sinAviso[c.k]) return;
+      if(!e[c.k]) return;
+      l.push({t:'emp', id:e.id, campo:c.k, lab:c.lab, quien:e.nombre, sub:'Personal', f:e[c.k], n:vnDias(e[c.k])});
+    });
+  });
+  l.sort(function(a,b){ return a.n - b.n; });
+  return l;
+}
+
+/* ---- mandar un cambio ---- */
+async function vnMandar(cambios, resumen){
+  if(SOLOVER){ alert('Vos entrás para mirar. Los cambios los carga el encargado.'); return false; }
+  var ok = await encolar({tipo:'venc', f:hoyISO(), cambios:cambios, res:resumen||''});
+  if(ok) vnMarcar(resumen);
+  return ok;
+}
+function vnMarcar(txt){
+  var d = $('vnMsg');
+  if(d){ d.innerHTML = '<div class="aviso ver">✔ ' + esc(txt||'Guardado') + '. Se lo mando a la oficina.</div>';
+         setTimeout(function(){ if($('vnMsg')) $('vnMsg').innerHTML = ''; }, 6000); }
+}
+
+/* ---- pantalla ---- */
+function vnSub(s){ VENSUB = s; pintarVenc(); try{ window.scrollTo(0,0); }catch(e){} }
+function vnBuscar(t){ VENQ = String(t||'').toLowerCase(); pintarVenc(); }
+function pintarVenc(){
+  var d = $('vnLista'); if(!d) return;
+  var h = '<div class="tabs" style="margin-bottom:10px">'
+        + [['fechas','Fechas'],['avisar','Avisar'],['veh','Vehículos'],['pers','Personal'],['serv','Services'],['cub','Cubiertas']].map(function(x){
+            return '<button class="' + (VENSUB===x[0]?'on':'') + '" onclick="vnSub(\'' + x[0] + '\')">' + x[1] + '</button>';
+          }).join('') + '</div><div id="vnMsg"></div>';
+  if(VENSUB === 'fechas') h += vnHtmlFechas();
+  if(VENSUB === 'avisar') h += vnHtmlAvisar();
+  if(VENSUB === 'pers')   h += vnHtmlPersonal();
+  if(VENSUB === 'veh')    h += vnHtmlVehiculos();
+  if(VENSUB === 'serv')   h += vnHtmlServ();
+  if(VENSUB === 'cub')    h += vnHtmlCub();
+  d.innerHTML = h;
+}
+function vnHtmlFechas(){
+  var tope = parseInt(($('vnFiltro')||{}).value || '60', 10);
+  var l = vnItems().filter(function(x){
+    if(tope === 0) return x.n < 0;
+    if(tope < 9999 && x.n > tope) return false;
+    if(VENQ && (x.quien + ' ' + x.sub + ' ' + x.lab).toLowerCase().indexOf(VENQ) < 0) return false;
+    return true;
+  });
+  if(!l.length) return '<div class="nota">No hay nada en ese plazo.</div>';
+  var h = '';
+  l.forEach(function(x){
+    var cl = vnEstado(x.n);
+    h += '<div class="aviso ' + cl + '" style="margin:6px 0">'
+       + '<div><b>' + (x.t === 'emp' ? '👤 ' : '🚚 ') + esc(x.quien) + '</b>'
+       + (x.sub ? ' <span class="nota">' + esc(x.sub) + '</span>' : '') + '</div>'
+       + '<div>' + esc(x.lab) + ' — ' + fcorta(x.f) + ' · <b>' + vnTxt(x.n) + '</b></div>'
+       + '<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">'
+       + (SOLOVER ? '' : '<button class="sec chico" onclick="vnAbrir(\'' + x.t + '\',' + JSON.stringify(String(x.id)).replace(/"/g,'&quot;') + ',\'' + x.campo + '\')">Renové esto</button>')
+       + vnBotonAviso(x)
+       + '</div></div>';
+  });
+  return h;
+}
+/* el editor de una fecha: los plazos suman SOBRE LA FECHA DE ARRIBA */
+/* a quien le aviso de ESTE vencimiento: si es de una persona, a ella; si es de
+   un vehiculo, al que lo maneja — salvo que figure a nombre de CAMPO o DEPOSITO,
+   que son lugares y no le llegan a nadie. */
+function vnBotonAviso(x){
+  var nom = '';
+  if(x.t === 'emp') nom = x.quien;
+  else {
+    var v = vnObj('veh', x.id);
+    if(v && v.chofer && !vnEsLugar(v.chofer)) nom = String(v.chofer).trim().toUpperCase();
+  }
+  if(!nom) return '';
+  var msg = 'Hola ' + nom + ', te aviso que se vence ' + x.lab.toLowerCase()
+          + (x.t === 'emp' ? '' : ' de ' + x.quien + (x.sub ? ' ' + x.sub : ''))
+          + ' el ' + fcorta(x.f) + '. Hay que renovarlo.';
+  return '<button class="sec chico" onclick="vnAvisar(' + JSON.stringify(msg).replace(/"/g,'&quot;')
+       + ',' + JSON.stringify(vnTel(nom)).replace(/"/g,'&quot;') + ')">Avisarle a ' + esc(nom) + '</button>';
+}
+function vnAbrir(t,id,campo){
+  var o = vnObj(t,id); if(!o) return;
+  var def = vnDef(t,campo), nom = t === 'veh' ? vnNomVeh(o) : o.nombre;
+  var val = o[campo] || '';
+  var h = '<div class="caja" style="margin:0">'
+        + '<b>' + esc(def?def.lab:campo) + ' · ' + esc(nom) + '</b>'
+        + '<label for="vnF">Nueva fecha de vencimiento</label>'
+        + '<input type="date" id="vnF" value="' + esc(val) + '">'
+        + '<div style="margin:10px 0 4px;display:flex;gap:6px;flex-wrap:wrap">'
+        + [[3,'+3 m'],[6,'+6 m'],[12,'+1 año'],[24,'+2 años'],[60,'+5 años']].map(function(x){
+            return '<button class="sec chico" onclick="vnMas(' + x[0] + ')">' + x[1] + '</button>'; }).join('')
+        + '<button class="sec chico" onclick="vnHoy()">Hoy</button></div>'
+        + '<div class="nota">Suma sobre la fecha de arriba. Si arrancás de cero, apretá «Hoy» y después el plazo.</div>'
+        + '<div style="margin-top:12px;display:flex;gap:8px">'
+        + '<button class="prim" style="flex:1" onclick="vnGuardar(\'' + t + '\',' + JSON.stringify(String(id)).replace(/"/g,'&quot;') + ',\'' + campo + '\')">Guardar</button>'
+        + '<button class="sec" onclick="pintarVenc()">Cancelar</button></div></div>';
+  $('vnLista').innerHTML = h;
+  try{ window.scrollTo(0,0); }catch(e){}
+}
+function vnMas(m){ var e = $('vnF'); if(e) e.value = vnSuma(e.value || '', m); }
+function vnHoy(){ var e = $('vnF'); if(e) e.value = hoyISO(); }
+async function vnGuardar(t,id,campo){
+  var e = $('vnF'), val = (e && e.value) || null;
+  var o = vnObj(t,id); if(!o) return;
+  var antes = o[campo] || null;
+  if(antes === val){ pintarVenc(); return; }
+  var def = vnDef(t,campo), nom = t === 'veh' ? vnNomVeh(o) : o.nombre;
+  var ok = await vnMandar([{tabla:(t === 'veh' ? 'veh' : 'emp'), id:String(id), campo:campo, valor:val}],
+                          (def?def.lab:campo) + ' de ' + nom + ' al ' + (val ? fcorta(val) : 'vacío'));
+  if(ok){ o[campo] = val; }   /* que lo vea cambiado ya, sin esperar a la oficina */
+  pintarVenc(); pintarAlerta();
+}
+
+/* ---- services ---- */
+function vnHtmlServ(){
+  var V = ven();
+  var h = '<div class="caja" style="margin:0 0 10px">'
+        + '<b>Cargar un service que hiciste</b>'
+        + '<label for="svV">Vehículo</label><select id="svV">'
+        + (V.vehiculos||[]).map(function(v){ return '<option value="' + esc(v.id) + '">' + esc(vnNomVeh(v)) + (v.pat?' · '+esc(v.pat):'') + '</option>'; }).join('')
+        + '</select>'
+        + '<label for="svF">Cuándo</label><input type="date" id="svF" value="' + hoyISO() + '">'
+        + '<label for="svKm">Con cuántos km</label><input type="number" id="svKm" inputmode="numeric" placeholder="por ejemplo 52000">'
+        + '<label for="svIt">Qué le hiciste</label><input type="text" id="svIt" placeholder="aceite, filtros, correa…">'
+        + '<label for="svPK">Próximo service a los (km)</label><input type="number" id="svPK" inputmode="numeric" placeholder="se calcula solo si lo dejás vacío">'
+        + '<label for="svOb">Nota</label><input type="text" id="svOb" placeholder="opcional">'
+        + '<label for="svI">Cuánto salió (opcional)</label>'
+        + '<input type="text" id="svI" inputmode="decimal" placeholder="$ — si no lo sabés, dejalo vacío">'
+        + '<div class="nota" style="margin-top:3px">Si lo ponés, en la oficina le queda el monto propuesto para confirmar y se carga como gasto del vehículo.</div>'
+        + '<label for="svFoto">Foto de la factura (opcional)</label>'
+        + '<input type="file" id="svFoto" accept="image/*" onchange="svFotoElegida(this)">'
+        + '<div id="svFotoV" style="margin-top:8px"></div>'
+        + '<div style="margin-top:12px"><button class="prim" onclick="vnGuardarServ()">Guardar el service</button></div></div>';
+  var l = (V.servicios||[]).slice().sort(function(a,b){ return String(b.fecha||'') < String(a.fecha||'') ? -1 : 1; });
+  /* [stated] 18/9/2026: "que le figure quien cargo y hizo el ultimo cambio
+     tambien porque son dos o tres que cargan para que no repitan la carga".
+     El quien viene de la oficina adentro de cada service (s.q), asi que aca
+     se ven TAMBIEN los que cargo el otro, que es justo para lo que sirve. */
+  h += '<b>Los últimos services cargados</b>'
+     + '<div class="nota" style="margin:2px 0 4px">Mirá que no sea el mismo, para no cargarlo dos veces.</div>'
+     + '<table style="margin-top:6px"><tbody>';
+  l.slice(0,15).forEach(function(s){
+    h += '<tr><td>' + (s.fecha ? fcorta(s.fecha) : '—') + '</td><td>' + esc(s.pat || s.veh || '') + '</td>'
+       + '<td>' + (s.km == null ? '' : numAR(s.km) + ' km') + '</td>'
+       + '<td><small>' + esc((s.items||[]).join(', ').slice(0,34)) + '</small></td>'
+       + '<td class="der"><small>' + (Number(s.monto) > 0 ? money(s.monto)
+           : Number(s.monto_prop) > 0 ? '<span style="color:#8a6d1a">' + money(s.monto_prop) + ' a confirmar</span>' : '') + '</small></td>'
+       + '<td><small>' + esc(s.q || '') + '</small></td></tr>';
+  });
+  return h + '</tbody></table>';
+}
+async function vnGuardarServ(){
+  var id = $('svV').value, v = vnObj('veh', id);
+  if(!v){ alert('Elegí el vehículo.'); return; }
+  var f = $('svF').value || hoyISO();
+  var km = parseInt($('svKm').value, 10) || null;
+  var it = String($('svIt').value||'').split(/[,;]+/).map(function(x){ return x.trim(); }).filter(function(x){ return x; });
+  var pk = parseInt($('svPK').value, 10) || null;
+  if(!km && !confirm('No pusiste los kilómetros.\n\nSin eso la oficina no puede saber para cuándo cae el próximo.\n\n¿Lo guardo igual?')) return;
+  if(!pk && km) pk = km + (vnTipo(v).un === 'hs' ? 300 : v.tipo === 'camion' ? 20000 : 10000);
+  var mo = plataApp($('svI') ? $('svI').value : '');
+  /* el vid va SIEMPRE: la oficina lo necesita para saber a que vehiculo de
+     «Vehiculos y gastos» cargarle el gasto. Sin esto tiene que adivinarlo por
+     patente, porque veh es la MARCA (Iveco Tector), no el numero interno. */
+  var cambios = [{tabla:'serv', veh:v.veh || vnNomVeh(v), pat:v.pat || '', f:f, km:km, items:it,
+                  obs:String($('svOb').value||'').trim(), vid:String(v.id), monto:mo > 0 ? mo : 0}];
+  if(km) cambios.push({tabla:'veh', id:String(v.id), campo:'km', valor:km});
+  if(pk) cambios.push({tabla:'veh', id:String(v.id), campo:'servKm', valor:pk});
+  /* la foto viaja por el mismo camino que la del ticket de un gasto (la global
+     FOTO, que encolar() engancha). Se guarda y se repone la que hubiera para no
+     robarle la foto a un gasto a medio cargar en la otra pestana. */
+  var guardada = FOTO;
+  FOTO = FOTOSV || null;
+  var ok = false;
+  try{ ok = await vnMandar(cambios, 'Service de ' + vnNomVeh(v) + (mo > 0 ? ' · ' + money(mo) : '')); }
+  finally{ FOTO = guardada; }
+  if(ok){
+    (ven().servicios || (ven().servicios = [])).push({id:nuevoId(), veh:v.veh, pat:v.pat, fecha:f, km:km,
+      proxKm:pk, items:it, obs:'', monto_prop:mo > 0 ? mo : 0, q:(G && G.nom) ? G.nom : ''});
+    if(km) v.km = km;
+    if(pk) v.servKm = pk;
+    if(km > 0) ultPoner(String(v.id), km, f);
+    FOTOSV = null;
+    if($('svI')) $('svI').value = '';
+    if($('svFoto')) $('svFoto').value = '';
+    if($('svFotoV')) $('svFotoV').innerHTML = '';
+  }
+  pintarVenc();
+}
+
+/* ---- cubiertas ---- */
+function vnGastoCub(v,c){
+  if(!c) return null;
+  var C = vnCfg();
+  var km = (v.km && c.km != null) ? Math.max(0, v.km - c.km) : null;
+  var d  = c.f ? -vnDias(c.f) : null;
+  var p = Math.max(km != null ? km/(C.cubKm||60000) : 0, d != null ? (d/365)/(C.cubAnios||5) : 0);
+  return {km:km, pct:p, st: p >= 1 ? 'roj' : p >= 0.85 ? 'amar' : ''};
+}
+function vnHtmlCub(){
+  var V = ven();
+  var h = '<div class="nota" style="margin-bottom:8px">Tocá una posición para anotar la cubierta que pusiste.</div>';
+  (V.vehiculos||[]).forEach(function(v){
+    if(!vnPos(v).length) return;
+    if(VENQ && (vnNomVeh(v) + ' ' + (v.pat||'')).toLowerCase().indexOf(VENQ) < 0) return;
+    h += '<div class="caja" style="margin:0 0 8px;padding:10px">'
+       + '<b>' + esc(vnNomVeh(v)) + '</b> <span class="nota">' + esc(v.pat||'') + '</span>'
+       + '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px">';
+    vnPos(v).forEach(function(p){
+      var c = (v.cubiertas||{})[p[0]], g = c ? vnGastoCub(v,c) : null;
+      var col = g && g.st === 'roj' ? '#fbe4e4' : g && g.st === 'amar' ? '#fff5d6' : '#fff';
+      h += '<button class="sec chico" style="background:' + col + '" onclick="vnAbrirCub(' + JSON.stringify(String(v.id)).replace(/"/g,'&quot;') + ',\'' + p[0] + '\')">'
+         + p[0] + '<br><small>' + (c && c.f ? fcorta(c.f) : c && c.km != null ? numAR(c.km) : '+') + (g ? ' · ' + Math.round(g.pct*100) + '%' : '') + '</small></button>';
+    });
+    h += '</div></div>';
+  });
+  return h;
+}
+function vnAbrirCub(id,pos){
+  var v = vnObj('veh', id); if(!v) return;
+  var c = (v.cubiertas || {})[pos] || {};
+  var h = '<div class="caja" style="margin:0"><b>' + esc(vnLabPos(v,pos)) + ' · ' + esc(vnNomVeh(v)) + '</b>'
+        + '<label for="cbF">Cuándo la pusiste</label><input type="date" id="cbF" value="' + esc(c.f||'') + '">'
+        + '<label for="cbKm">Con cuántos km</label><input type="number" id="cbKm" inputmode="numeric" value="' + esc(c.km == null ? '' : c.km) + '">'
+        + '<label for="cbMar">Marca</label><input type="text" id="cbMar" value="' + esc(c.marca||'') + '">'
+        + '<label for="cbMed">Medida</label><input type="text" id="cbMed" value="' + esc(c.med||'') + '">'
+        + '<div style="margin-top:12px;display:flex;gap:8px">'
+        + '<button class="prim" style="flex:1" onclick="vnGuardarCub(' + JSON.stringify(String(id)).replace(/"/g,'&quot;') + ',\'' + pos + '\')">Guardar</button>'
+        + '<button class="sec" onclick="pintarVenc()">Cancelar</button></div></div>';
+  $('vnLista').innerHTML = h;
+  try{ window.scrollTo(0,0); }catch(e){}
+}
+async function vnGuardarCub(id,pos){
+  var v = vnObj('veh', id); if(!v) return;
+  var f = $('cbF').value || null;
+  var km = parseInt($('cbKm').value, 10);
+  if(isNaN(km)) km = null;
+  var mar = String($('cbMar').value||'').trim(), med = String($('cbMed').value||'').trim();
+  var ok = await vnMandar([{tabla:'cub', id:String(id), pos:pos, f:f, km:km, marca:mar, med:med}],
+                          'Cubierta ' + vnLabPos(v,pos) + ' de ' + vnNomVeh(v));
+  if(ok){
+    if(!v.cubiertas) v.cubiertas = {};
+    v.cubiertas[pos] = {f:f, km:km, marca:mar, med:med, nota:''};
+  }
+  pintarVenc();
+}
+
+/* ---- a quién avisarle ----
+   Los nombres de chofer de los vehículos no coinciden con la lista de
+   personal, así que no se adivina: la libreta va por nombre tal como está,
+   y el teléfono lo carga la oficina una vez. */
+var VE_LUGARES = ['CAMPO','DEPOSITO','DEPOSITO 1','DEPOSITO 2'];
+function vnEsLugar(n){ return VE_LUGARES.indexOf(String(n||'').trim().toUpperCase()) > -1; }
+function vnTel(nom){ return (ven().tel || {})[String(nom||'').trim().toUpperCase()] || ''; }
+function vnGente(){
+  var V = ven(), m = {};
+  (V.empleados||[]).forEach(function(e){
+    if(e.activo === false) return;
+    var k = String(e.nombre||'').trim().toUpperCase();
+    if(k) m[k] = m[k] || {nom:k, emp:e, veh:[]};
+  });
+  (V.vehiculos||[]).forEach(function(v){
+    if(v.activo === false || !v.chofer) return;
+    var k = String(v.chofer).trim().toUpperCase();
+    if(!k || vnEsLugar(k)) return;
+    m[k] = m[k] || {nom:k, emp:null, veh:[]};
+    m[k].veh.push(v);
+  });
+  return Object.keys(m).sort().map(function(k){ return m[k]; });
+}
+function vnDeQuien(g, tope){
+  var t = tope == null ? vnCfg().prox : tope, l = [];
+  if(g.emp){
+    VE_DOCS.forEach(function(c){
+      if(g.emp.sinAviso && g.emp.sinAviso[c.k]) return;
+      var f = g.emp[c.k]; if(!f) return;
+      var n = vnDias(f);
+      if(n <= t) l.push({que:c.lab, f:f, n:n, de:''});
+    });
+  }
+  g.veh.forEach(function(v){
+    vnTipo(v).campos.forEach(function(k){
+      if(v.sinAviso && v.sinAviso[k]) return;
+      var f = v[k]; if(!f) return;
+      var n = vnDias(f);
+      if(n <= t){ var d = vnDef('veh',k); l.push({que:d?d.lab:k, f:f, n:n, de:vnNomVeh(v) + (v.pat?' '+v.pat:'')}); }
+    });
+  });
+  l.sort(function(a,b){ return a.n - b.n; });
+  return l;
+}
+function vnMensaje(g, tope){
+  var l = vnDeQuien(g, tope);
+  if(!l.length) return '';
+  var m = 'Hola ' + g.nom + ', te paso lo que se te vence:\n';
+  l.forEach(function(x){
+    m += '\n• ' + x.que + (x.de ? ' de ' + x.de : '') + ': ' + fcorta(x.f)
+       + ' (' + (x.n < 0 ? 'vencido' : x.n === 0 ? 'vence hoy' : vnTxt(x.n)) + ')';
+  });
+  return m + '\n\nHay que ir renovando. Cualquier cosa avisame.';
+}
+var VNTOPE = 30;
+function vnTope(v){ VNTOPE = Number(v) || 30; pintarVenc(); }
+function vnHtmlAvisar(){
+  var g = vnGente(), h = '';
+  h += '<div class="nota" style="margin-bottom:8px">Un mensaje por persona con todo lo suyo junto: lo de él y lo del vehículo que maneja.</div>'
+     + '<div class="fila" style="margin-bottom:8px"><select onchange="vnTope(this.value)" style="flex:1">'
+     + [7,15,30,60,90].map(function(n){ return '<option value="' + n + '"' + (VNTOPE===n?' selected':'') + '>Lo que vence dentro de ' + n + ' días</option>'; }).join('')
+     + '</select></div>';
+  var hubo = 0;
+  g.forEach(function(x){
+    var l = vnDeQuien(x, VNTOPE);
+    if(!l.length) return;
+    if(VENQ && x.nom.toLowerCase().indexOf(VENQ) < 0) return;
+    hubo++;
+    var urg = l[0].n <= vnCfg().urg;
+    h += '<div class="aviso ' + (urg ? 'roj' : 'amar') + '" style="margin:6px 0">'
+       + '<div><b>👤 ' + esc(x.nom) + '</b>' + (vnTel(x.nom) ? '' : ' <span class="nota">sin teléfono cargado</span>') + '</div>'
+       + l.map(function(y){ return '<div>' + esc(y.que) + (y.de ? ' <span class="nota">' + esc(y.de) + '</span>' : '')
+              + ' — ' + fcorta(y.f) + ' · <b>' + vnTxt(y.n) + '</b></div>'; }).join('')
+       + '<div style="margin-top:6px"><button class="sec chico" onclick="vnAvisarA(' + JSON.stringify(x.nom).replace(/"/g,'&quot;') + ')">'
+       + 'Avisarle por WhatsApp</button></div></div>';
+  });
+  if(!hubo) h += '<div class="nota">A nadie se le vence nada en ese plazo.</div>';
+  return h;
+}
+/* ---- personal: dar de alta, cambiar el nombre y dar de baja ----
+   El que se va se DA DE BAJA, no se borra: deja de contar en los avisos pero
+   sus fechas quedan por si vuelve. Borrar del todo es solo en la oficina. */
+/* ---- vehículos: agregar y corregir desde el teléfono ----
+   Los que tienen vencimientos pero no son vehículos (los matafuegos del
+   depósito, el descuento flotillero) no se tocan desde acá. */
+var VE_TIPOS_LAB = [['reparto','Reparto'],['camion','Camión'],['acoplado','Acoplado'],
+                    ['camioneta','Camioneta'],['autoelevador','Autoelevador']];
+/* Quien puede figurar manejando: los empleados, los que ya manejan aunque no
+   esten en personal (CHACHI, CABEZA...), y las bases (CAMPO, DEPOSITO), que no
+   son personas pero son donde para el vehiculo. Se elige de la lista o se
+   deja vacio; escribir a mano es la ultima opcion, no la primera. */
+function vnQuienesManejan(){
+  var V = ven(), por = {}, sueltos = [], bases = [], vistos = {};
+  (V.empleados||[]).forEach(function(e){
+    if(e.activo === false) return;
+    var n = String(e.nombre||'').trim().toUpperCase();
+    if(!n || vistos[n]) return;
+    vistos[n] = 1;
+    (por[vnRol(e)] || (por[vnRol(e)] = [])).push(n);
+  });
+  (V.vehiculos||[]).forEach(function(v){
+    var n = String(v.chofer||'').trim().toUpperCase();
+    if(!n || vistos[n]) return;
+    vistos[n] = 1;
+    if(vnEsLugar(n)) bases.push(n); else sueltos.push(n);
+  });
+  VE_LUGARES.forEach(function(n){ if(bases.indexOf(n) < 0) bases.push(n); });
+  return {por:por, sueltos:sueltos.sort(), bases:bases.sort()};
+}
+function vnSelChofer(v){
+  var q = vnQuienesManejan(), act = String(v.chofer||'').trim().toUpperCase();
+  function ops(l){
+    return l.slice().sort().map(function(n){
+      return '<option value="' + esc(n) + '"' + (act === n ? ' selected' : '') + '>' + esc(n) + '</option>';
+    }).join('');
+  }
+  var h = '<select onchange="vnSetChofer(' + JSON.stringify(String(v.id)).replace(/"/g,'&quot;') + ', this.value)">'
+        + '<option value=""' + (act ? '' : ' selected') + '>— sin asignar —</option>';
+  VE_ROLES.forEach(function(r){
+    if(q.por[r] && q.por[r].length) h += '<optgroup label="' + vnRolPl(r) + '">' + ops(q.por[r]) + '</optgroup>';
+  });
+  if(q.sueltos.length) h += '<optgroup label="Sin ocupación cargada">' + ops(q.sueltos) + '</optgroup>';
+  if(q.bases.length)   h += '<optgroup label="Bases">' + ops(q.bases) + '</optgroup>';
+  return h + '<option value="__otro__">+ Agregar una persona nueva…</option></select>';
+}
+async function vnSetChofer(id, val){
+  var v = vnObj('veh', id); if(!v) return;
+  if(val === '__otro__'){
+    var n = prompt('Nombre de la persona:', '');
+    if(n === null){ pintarVenc(); return; }
+    val = String(n).trim().toUpperCase();
+    if(val && !(ven().empleados||[]).filter(function(e){ return String(e.nombre||'').toUpperCase() === val; }).length){
+      var nid = nuevoId();
+      await vnMandar([{tabla:'empNuevo', id:nid, nombre:val, rol:'Chofer'}], 'Persona nueva: ' + val);
+      (ven().empleados || (ven().empleados = [])).push({id:nid, nombre:val, rol:'Chofer', carnet:null,
+        libreta:null, psico:null, curso:null, linti:null, activo:true, sinAviso:{}});
+    }
+  }
+  var antes = String(v.chofer||'');
+  if(String(val||'') === antes){ pintarVenc(); return; }
+  var ok = await vnMandar([{tabla:'veh', id:String(id), campo:'chofer', valor:val||''}],
+                          'Quién maneja ' + vnNomVeh(v) + ': ' + (antes || 'sin asignar') + ' → ' + (val || 'sin asignar'));
+  if(ok) v.chofer = val || '';
+  pintarVenc(); pintarAlerta();
+}
+async function vnBajaVeh(id){
+  var v = vnObj('veh', id); if(!v) return;
+  if(!confirm('¿Dar de baja ' + vnNomVeh(v) + '?\n\nDesaparece de la lista para cargarle gasoil y deja de avisar sus vencimientos. No se borra: se puede volver a activar.')) return;
+  var ok = await vnMandar([{tabla:'veh', id:String(id), campo:'activo', valor:0}], vnNomVeh(v) + ' dado de baja');
+  if(ok) v.activo = false;
+  pintarVenc(); pintarAlerta(); llenarVehiculos();
+}
+async function vnAltaVeh(id){
+  var v = vnObj('veh', id); if(!v) return;
+  var ok = await vnMandar([{tabla:'veh', id:String(id), campo:'activo', valor:1}], vnNomVeh(v) + ' reactivado');
+  if(ok) v.activo = true;
+  pintarVenc(); pintarAlerta(); llenarVehiculos();
+}
+function vnHtmlVehiculos(){
+  var V = ven();
+  var todos = (V.vehiculos||[]).filter(function(v){ return v.tipo !== 'otro'; });
+  var l = todos.filter(function(v){ return v.activo !== false; });
+  var baj = todos.filter(function(v){ return v.activo === false; });
+  var h = '<div class="nota" style="margin-bottom:8px">Si le cambiás el nombre, la patente o quién lo maneja, se corrige también donde cargás el gasoil.</div>';
+  h += '<div class="caja" style="margin:0 0 10px;padding:10px">'
+     + '<b>Agregar un vehículo</b>'
+     + '<label for="vhN">Cómo le dicen</label><input type="text" id="vhN" placeholder="C11, Tector 4…">'
+     + '<label for="vhP">Patente</label><input type="text" id="vhP" placeholder="AB123CD" style="text-transform:uppercase">'
+     + '<label for="vhM">Qué es</label><input type="text" id="vhM" placeholder="IVECO DAILY, HILUX…">'
+     + '<label for="vhT">Tipo</label><select id="vhT">'
+     + VE_TIPOS_LAB.map(function(t){ return '<option value="' + t[0] + '">' + t[1] + '</option>'; }).join('')
+     + '</select>'
+     + '<div style="margin-top:12px"><button class="prim" onclick="vnNuevoVeh()">Agregar</button></div></div>';
+  h += '<b>' + l.length + ' vehículos</b>';
+  if(VENQ) l = l.filter(function(v){ return (vnNomVeh(v) + ' ' + (v.pat||'')).toLowerCase().indexOf(VENQ) >= 0; });
+  l.forEach(function(v){
+    var un = vnTipo(v).un === 'hs' ? 'horas' : 'km';
+    var jid = JSON.stringify(String(v.id)).replace(/"/g,'&quot;');
+    h += '<div class="caja" style="margin:6px 0;padding:10px">'
+       + '<div class="fila"><input type="text" value="' + esc(v.den || v.id) + '" onchange="vnSetVeh(' + jid + ',\'den\', this.value)" placeholder="nombre">'
+       + '<input type="text" value="' + esc(v.pat || '') + '" style="text-transform:uppercase" onchange="vnSetVeh(' + jid + ',\'pat\', this.value)" placeholder="patente"></div>'
+       + '<label style="margin-top:8px">Quién lo maneja</label>' + vnSelChofer(v)
+       + '<div class="nota" style="margin-top:6px">' + esc(v.veh || '') + (v.km ? ' · ' + numAR(v.km) + ' ' + un : ' · sin ' + un) + '</div>'
+       + '<div style="margin-top:8px"><button class="sec chico" onclick="vnBajaVeh(' + jid + ')">Dar de baja</button></div>'
+       + '</div>';
+  });
+  if(baj.length){
+    h += '<b style="display:block;margin-top:12px">Dados de baja · ' + baj.length + '</b>';
+    baj.forEach(function(v){
+      h += '<div class="caja" style="margin:6px 0;padding:10px;opacity:.75">' + esc(vnNomVeh(v)) + ' ' + esc(v.pat||'')
+         + '<div style="margin-top:6px"><button class="sec chico" onclick="vnAltaVeh(' + JSON.stringify(String(v.id)).replace(/"/g,'&quot;') + ')">Volver a activar</button></div></div>';
+    });
+  }
+  return h;
+}
+async function vnNuevoVeh(){
+  var n = String(($('vhN')||{}).value || '').trim().toUpperCase();
+  if(!n){ alert('Poné cómo le dicen.'); return; }
+  if(vnObj('veh', n)){ alert('Ya hay uno con ese nombre.'); return; }
+  var pat = String(($('vhP')||{}).value || '').trim().toUpperCase();
+  var mar = String(($('vhM')||{}).value || '').trim();
+  var tipo = ($('vhT')||{}).value || 'reparto';
+  var ok = await vnMandar([{tabla:'vehNuevo', nom:n, pat:pat, mar:mar, tipo:tipo}], 'Vehículo nuevo: ' + n);
+  if(ok){
+    (ven().vehiculos || (ven().vehiculos = [])).push({id:n, den:n, veh:mar, pat:pat, chofer:'', tipo:tipo,
+      rt:null, senasa:null, seguro:null, habctes:null, matafuego:null, servFecha:null,
+      km:null, servKm:null, activo:true, sinAviso:{}, cubiertas:{}});
+    if($('vhN')) $('vhN').value = '';
+    if($('vhP')) $('vhP').value = '';
+    if($('vhM')) $('vhM').value = '';
+  }
+  pintarVenc();
+}
+async function vnSetVeh(id, campo, txt){
+  var v = vnObj('veh', id); if(!v) return;
+  var nv = String(txt||'').trim();
+  if(campo === 'den' || campo === 'pat') nv = nv.toUpperCase();
+  if(nv === String(v[campo]||'')){ return; }
+  var lab = campo === 'den' ? 'Nombre' : campo === 'pat' ? 'Patente' : 'Marca';
+  var ok = await vnMandar([{tabla:'veh', id:String(id), campo:campo, valor:nv}],
+                          lab + ' de ' + vnNomVeh(v) + ': ' + (v[campo] || 'vacío') + ' → ' + (nv || 'vacío'));
+  if(ok) v[campo] = nv;
+  pintarVenc();
+}
+function vnHtmlPersonal(){
+  var V = ven();
+  var act = (V.empleados||[]).filter(function(e){ return e.activo !== false; });
+  var baj = (V.empleados||[]).filter(function(e){ return e.activo === false; });
+  var h = '<div class="nota" style="margin-bottom:8px">El que se va se da de baja: deja de aparecer en los avisos, pero sus fechas quedan guardadas por si vuelve.</div>';
+  h += '<div class="caja" style="margin:0 0 10px;padding:10px">'
+     + '<label for="peNuevo">Agregar una persona</label>'
+     + '<input type="text" id="peNuevo" placeholder="Nombre y apellido">'
+     + '<label for="peRol">Ocupación</label>'
+     + '<select id="peRol">' + VE_ROLES.map(function(r){ return '<option>' + r + '</option>'; }).join('') + '</select>'
+     + '<div style="margin-top:10px"><button class="prim" onclick="vnNuevoEmp()">Agregar</button></div></div>';
+  act.sort(function(a,b){
+    var ra = VE_ROLES.indexOf(vnRol(a)), rb = VE_ROLES.indexOf(vnRol(b));
+    if(ra !== rb) return (ra < 0 ? 9 : ra) - (rb < 0 ? 9 : rb);
+    return String(a.nombre||'') < String(b.nombre||'') ? -1 : 1;
+  });
+  h += '<b>' + act.length + (act.length === 1 ? ' persona' : ' personas') + '</b>';
+  act.forEach(function(e){
+    var l = VE_DOCS.filter(function(c){ return e[c.k]; }).length;
+    var jid = JSON.stringify(String(e.id)).replace(/"/g,'&quot;');
+    h += '<div class="caja" style="margin:6px 0;padding:10px">'
+       + '<input type="text" value="' + esc(e.nombre) + '" onchange="vnRenombrar(' + jid + ', this.value)">'
+       + '<label style="margin-top:8px">Ocupación</label>'
+       + '<select onchange="vnSetRol(' + jid + ', this.value)">'
+       + VE_ROLES.map(function(r){ return '<option' + (vnRol(e) === r ? ' selected' : '') + '>' + r + '</option>'; }).join('')
+       + '</select>'
+       + '<div class="nota" style="margin-top:6px">' + l + ' de ' + VE_DOCS.length + ' fechas cargadas'
+       + (vnTel(e.nombre) ? '' : ' · sin teléfono') + '</div>'
+       + '<div style="margin-top:8px"><button class="sec chico" onclick="vnBajaEmp(' + jid + ')">Se fue · dar de baja</button></div>'
+       + '</div>';
+  });
+  if(baj.length){
+    h += '<b style="display:block;margin-top:12px">Dados de baja · ' + baj.length + '</b>';
+    baj.forEach(function(e){
+      h += '<div class="caja" style="margin:6px 0;padding:10px;opacity:.75">' + esc(e.nombre)
+         + '<div style="margin-top:6px"><button class="sec chico" onclick="vnAltaEmp(' + JSON.stringify(String(e.id)).replace(/"/g,'&quot;') + ')">Volvió · reactivar</button></div></div>';
+    });
+  }
+  return h;
+}
+async function vnNuevoEmp(){
+  var e = $('peNuevo'), nom = String((e && e.value) || '').trim().toUpperCase();
+  if(!nom){ alert('Poné el nombre.'); return; }
+  var rep = (ven().empleados||[]).filter(function(x){ return String(x.nombre||'').toUpperCase() === nom; })[0];
+  if(rep && rep.activo !== false){ alert('Ya está cargado.'); return; }
+  var id = nuevoId();
+  var rol = ($('peRol')||{}).value || 'Empleado';
+  var ok = await vnMandar([{tabla:'empNuevo', id:id, nombre:nom, rol:rol}], 'Persona nueva: ' + nom + ' (' + rol + ')');
+  if(ok){
+    if(rep) rep.activo = true;
+    else (ven().empleados || (ven().empleados = [])).push({id:id, nombre:nom, rol:rol, carnet:null, libreta:null,
+            psico:null, curso:null, linti:null, activo:true, sinAviso:{}});
+    if(e) e.value = '';
+  }
+  pintarVenc();
+}
+async function vnSetRol(id, r){
+  var o = vnObj('emp', id); if(!o) return;
+  if(vnRol(o) === r){ return; }
+  var ok = await vnMandar([{tabla:'emp', id:String(id), campo:'rol', valor:r}],
+                          'Ocupación de ' + o.nombre + ': ' + vnRol(o) + ' → ' + r);
+  if(ok) o.rol = r;
+  pintarVenc();
+}
+async function vnRenombrar(id, txt){
+  var o = vnObj('emp', id); if(!o) return;
+  var nv = String(txt||'').trim().toUpperCase();
+  if(!nv || nv === String(o.nombre||'').toUpperCase()){ pintarVenc(); return; }
+  var antes = o.nombre;
+  var ok = await vnMandar([{tabla:'emp', id:String(id), campo:'nombre', valor:nv}], 'Nombre: ' + antes + ' → ' + nv);
+  if(ok) o.nombre = nv;
+  pintarVenc(); pintarAlerta();
+}
+async function vnBajaEmp(id){
+  var o = vnObj('emp', id); if(!o) return;
+  if(!confirm('¿Dar de baja a ' + o.nombre + '?\n\nDeja de aparecer en los avisos, pero sus fechas quedan por si vuelve.')) return;
+  var ok = await vnMandar([{tabla:'emp', id:String(id), campo:'activo', valor:0}], o.nombre + ' dado de baja');
+  if(ok) o.activo = false;
+  pintarVenc(); pintarAlerta();
+}
+async function vnAltaEmp(id){
+  var o = vnObj('emp', id); if(!o) return;
+  var ok = await vnMandar([{tabla:'emp', id:String(id), campo:'activo', valor:1}], o.nombre + ' reactivado');
+  if(ok) o.activo = true;
+  pintarVenc(); pintarAlerta();
+}
+function vnAvisarA(nom){
+  var g = null;
+  vnGente().forEach(function(x){ if(x.nom === nom) g = x; });
+  if(!g) return;
+  var m = vnMensaje(g, VNTOPE);
+  if(!m){ alert('A ' + nom + ' no se le vence nada en ese plazo.'); return; }
+  vnAvisar(m, vnTel(nom));
+}
+function vnAvisar(msg, tel){
+  var t = String(tel||'').replace(/[^0-9]/g,'');
+  try{ window.open('https://wa.me/' + t + '?text=' + encodeURIComponent(msg), '_blank'); }
+  catch(e){ alert(msg); }
+}
+/* el cartel de arriba: lo primero que ve al abrir */
+function pintarAlerta(){
+  var d = $('alertaVenc'); if(!d) return;
+  var c = vnCfg(), l = vnItems().filter(function(x){ return x.n <= c.urg; });
+  if(!l.length){ d.innerHTML = ''; return; }
+  var venc = l.filter(function(x){ return x.n < 0; }).length;
+  var t = l.slice(0, 4).map(function(x){ return x.quien + ' · ' + x.lab; }).join(' — ');
+  d.innerHTML = '<div class="aviso roj"><b>⚠️ ' + l.length
+    + (l.length === 1 ? ' vencimiento' : ' vencimientos') + ' para esta semana'
+    + (venc ? ' (' + venc + ' ya vencido' + (venc === 1 ? '' : 's') + ')' : '') + '</b>'
+    + '<div style="margin-top:4px">' + esc(t) + (l.length > 4 ? ' y ' + (l.length - 4) + ' más' : '') + '</div>'
+    + '<div style="margin-top:6px"><button class="sec chico" onclick="irTab(\'ven\')">Verlos</button></div></div>';
+}
+
+/* ---- entrar con el código ---- */
+async function abrirCon(cod){
+  cod = String(cod||'').trim().toUpperCase();
+  var id = idDeCodigo(cod);
+  if(!id) throw new Error('formato');
+  var bl = null;
+  for(var i=0;i<BLOQUES.length;i++){ if(String(BLOQUES[i].v) === String(id)) bl = BLOQUES[i]; }
+  if(!bl) throw new Error('no figura');
+  var txt = await descifrar(b64bytes(bl.b), cod, String(id));
+  var g = JSON.parse(txt);
+  CODIGO = cod; VNUM = String(id); G = g;
+  return g;
+}
+/* Hay gente que solo mira: ve los vencimientos y nada más.
+   No carga combustible ni gastos, así que le saco esas pestañas. */
+function acomodarSegunQuien(){
+  SOLOVER = !!(G && G.soloVer);
+  if(esFle()){ SOLOVER = false; fleModo(); return; }
+  /* v280: lo del campo */
+  if($('tbPre')) $('tbPre').className = camPreOn() ? '' : 'oculto';
+  if($('tbCam')) $('tbCam').className = (G && G.cam && G.cam.cam) ? '' : 'oculto';
+  if(camSolo() || ES_CAMPO){ try{ document.querySelector('header b').textContent = 'Campo \u2014 Mart\u00edn Castro y C\u00eda.'; document.title = 'Campo \u2014 Mart\u00edn Castro y C\u00eda.'; }catch(e){} }
+  if(camSolo()){
+    $('tbCom').className = 'oculto'; $('tbGas').className = 'oculto'; $('tbVen').className = 'oculto'; if($('tbEmp')) $('tbEmp').className = 'oculto';
+    $('alertaVenc').className = 'oculto'; $('cTan').className = 'caja oculto';
+    return;
+  }
+  if(!SOLOVER) return;
+  $('tbCom').className = 'oculto';
+  $('tbGas').className = 'oculto';
+  if($('tbEmp')) $('tbEmp').className = 'oculto';
+  $('cHist').className = 'caja oculto';
+  var tv = $('tbVen'); if(tv) tv.textContent = '\u26a0\ufe0f Vencimientos';
+}
+function arrancarApp(){
+  lsSet(LS_COD, CODIGO);
+  /* si la oficina ya me mando datos alguna vez, esos mandan sobre los que
+     venian adentro del archivo: son mas nuevos */
+  try{
+    var gg = datosGuardados();
+    if(gg && Number(gg.ver||0) >= Number((G&&G.ver)||0)) G = gg;
+  }catch(e){}
+  ULT = ultLeer();
+  $('pAlta').className = 'caja oculto';
+  $('pApp').className = '';
+  var cuantos = (G && G.veh || []).length;
+  $('subT').textContent = (G && G.nom ? G.nom : 'Depósito') + (camSolo() ? '' : ' · ' + cuantos + ' vehículos');
+  llenarVehiculos(); llenarTanques();
+  $('cvF').value = hoyISO(); $('gvF').value = hoyISO();
+  acomodarSegunQuien();
+  pintarTanques();
+  verKmGasto();
+  pintarUlt(); pintarHist(); pintarAlerta(); pintarUltGastos();
+  irTab(camSolo() ? (camPreOn() ? 'pre' : 'cam') : (SOLOVER ? 'ven' : 'com'));
+  if(!SOLOVER || camOn()) colaLeer().then(function(){ pintarCola(); flush(); });
+  /* y de paso: fijarse si hay algo mas nuevo en la oficina */
+  setTimeout(function(){
+    bajarDatos().then(function(hubo){
+      if(!hubo) return;
+      acomodarSegunQuien();
+      try{ camPintarTodo(); }catch(e){}
+      llenarVehiculos(); llenarTanques();
+      pintarUlt(); pintarAlerta(); pintarVenc(); pintarUltGastos(); pintarTanques();
+      var d = $('colaCartel');
+      if(d) d.innerHTML = '<div class="aviso ver">\u2714 La oficina actualiz\u00f3 los datos.</div>' + d.innerHTML;
+      setTimeout(function(){ pintarCola(); }, 5000);
+    });
+  }, 900);
+}
+async function entrar(){
+  var a = $('avAlta'); a.innerHTML = 'Comprobando…';
+  try{
+    await abrirCon($('inCod').value);
+    a.innerHTML = '';
+    arrancarApp();
+  }catch(e){
+    var m = String(e.message||e);
+    a.innerHTML = '<span style="color:#a3282f">' +
+      (m === 'formato' ? 'Ese código no tiene la forma correcta. Es como 900-XXXXXXXX.'
+       : m === 'no figura' ? 'Ese código no figura. Fijate que esté bien copiado.'
+       : 'El código no abre los datos. Pedile uno nuevo a Mariano.') + '</span>';
+  }
+}
+
+/* ---- arranque ---- */
+document.addEventListener('DOMContentLoaded', function(){
+  if(abiertaMal()){
+    var d = $('malAbierta');
+    $('malLink').textContent = LINK_APP;
+    d.style.display = 'flex';
+    $('malCopiar').onclick = function(){
+      var b = this;
+      try{ navigator.clipboard.writeText(LINK_APP).then(function(){ b.textContent = '✔ Copiado — pegalo en Chrome'; }, function(){}); }catch(e){}
+    };
+    $('malSeguir').onclick = function(){ d.style.display = 'none'; };
+  }
+  $('btEntrar').onclick = entrar;
+  $('inCod').addEventListener('keydown', function(e){ if(e.key === 'Enter') entrar(); });
+  $('tbCom').onclick = function(){ irTab('com'); };
+  $('tbGas').onclick = function(){ irTab('gas'); };
+  $('tbVen').onclick = function(){ irTab('ven'); };
+  $('tbPre').onclick = function(){ irTab('pre'); };
+  $('tbCam').onclick = function(){ irTab('cam'); };
+  $('tbEmp').onclick = function(){ irTab('emp'); };
+  $('vnFiltro').onchange = pintarVenc;
+  $('vnQ').addEventListener('input', function(){ vnBuscar(this.value); });
+  $('cvV').onchange = pintarUlt;
+  $('cvKm').addEventListener('input', verAvisoKm);
+  $('gvC').onchange = verKmGasto;
+  $('gvVarios').onchange = function(){ if(this.checked) vRepartir(); else pintarVarios(); };
+  $('gvI').addEventListener('input', function(){ if(variosOn()) vRepartir(); });
+  $('btCom').onclick = guardarCombustible;
+  $('btGas').onclick = guardarGasto;
+  $('btProbar').onclick = probar;
+  $('btSalir').onclick = function(){
+    if(!confirm('¿Salir? Te va a volver a pedir el código.')) return;
+    lsDel(LS_COD); location.reload();
+  };
+  $('gvFoto').onchange = function(){
+    var f = this.files && this.files[0];
+    if(!f){ FOTO = null; $('gvFotoV').innerHTML = ''; return; }
+    if(!/^image\//.test(f.type||'')){ alert('Eso no parece una foto.'); this.value=''; return; }
+    FOTO = f;
+    var kb = Math.round(f.size/1024);
+    var url = URL.createObjectURL(f);
+    $('gvFotoV').innerHTML = '<img src="' + url + '" class="mini"> <span class="nota">' + kb + ' KB</span> '
+      + '<button class="sec chico" onclick="FOTO=null;document.getElementById(\'gvFoto\').value=\'\';document.getElementById(\'gvFotoV\').innerHTML=\'\';">✕ Sacar</button>';
+  };
+  var guardado = lsGet(LS_COD);
+  if(guardado){
+    abrirCon(guardado).then(arrancarApp, function(){ lsDel(LS_COD); });
+  }
+  window.addEventListener('online', function(){ flush(); });
+  setInterval(function(){ if(CODIGO && !SOLOVER) flush(); }, 30000);
+});
+
+</script>
+<script>
+
+/* ===== v290: «❓ Cómo se usa» — la misma ayuda en todas las apps =====
+   Un botón que abre una capa con temas que se despliegan, cada uno con pasos
+   numerados. Cada tema trae su condición (si): a cada persona le salen solo los
+   temas de lo que tiene en su app. La capa va colgada del <html> y no del <body>,
+   porque varias apps redibujan el body entero y la cerrarían. */
+var AYD_T = [];
+function aydCss(){
+  if(document.getElementById('aydCss')) return;
+  var s = document.createElement('style'); s.id = 'aydCss';
+  s.textContent = '.aydBt{display:inline-flex;align-items:center;gap:6px;background:#fff;color:#0e3b60;border:1.5px solid #0e3b60;border-radius:22px;padding:7px 14px;font:700 15px -apple-system,Segoe UI,Roboto,Arial,sans-serif;cursor:pointer}'
+   + '.aydMini{background:#fff;color:#0e3b60;border:1.5px solid #c9d3dc;border-radius:50%;width:34px;height:34px;font-size:17px;padding:0;cursor:pointer;flex:none}'
+   + '#aydCapa{position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483000;background:#eef1f5;overflow:auto;-webkit-overflow-scrolling:touch;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#16243a}'
+   + '#aydCapa .aydTop{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#0f1f3a;color:#fff;padding:14px 16px}'
+   + '#aydCapa .aydTop b{font-size:21px}'
+   + '#aydCapa .aydTop button{background:#fff;color:#0f1f3a;border:0;border-radius:12px;padding:9px 14px;font-weight:800;font-size:16px}'
+   + '#aydCapa .aydCont{padding:12px 12px 40px;max-width:760px;margin:0 auto}'
+   + '#aydCapa .aydMu{color:#5d6b7c;font-size:15px;margin:2px 4px 10px}'
+   + '#aydCapa details{background:#fff;border:1.5px solid #d5dce4;border-radius:16px;margin:0 0 10px;padding:12px 14px}'
+   + '#aydCapa summary{font-weight:800;font-size:18px;cursor:pointer;line-height:1.3}'
+   + '#aydCapa ol{margin:10px 0 2px;padding-left:24px;font-size:16.5px;line-height:1.5}'
+   + '#aydCapa li{margin:6px 0}'
+   + '#aydCapa .aydN{margin-top:8px;background:#fff7e3;border:1px solid #ecd796;border-radius:10px;padding:8px 10px;font-size:15px;line-height:1.45;color:#5c4a12}'
+   + '#aydCapa .aydFin{display:block;width:100%;margin-top:8px;padding:12px;border-radius:12px;border:1.5px solid #0e3b60;background:#fff;color:#0e3b60;font-weight:800;font-size:16px}';
+  (document.head || document.documentElement).appendChild(s);
+}
+function aydBoton(estilo){ aydCss(); return '<button class="aydBt" onclick="aydAbrir()"' + (estilo ? ' style="' + estilo + '"' : '') + '>❓ Cómo se usa</button>'; }
+function aydMini(){ aydCss(); return '<button class="aydMini" title="Cómo se usa" onclick="aydAbrir()">❓</button>'; }
+function aydVer(t){ try{ return !t.si || !!t.si(); }catch(e){ return false; } }
+function aydAbrir(){
+  aydCss(); aydCerrar();
+  var L = AYD_T.filter(aydVer);
+  var d = document.createElement('div'); d.id = 'aydCapa';
+  d.innerHTML = '<div class="aydTop"><b>❓ Cómo se usa la app</b><button onclick="aydCerrar()">✕ Cerrar</button></div>'
+    + '<div class="aydCont"><div class="aydMu">Tocá cada tema para abrirlo.</div>'
+    + L.map(function(t){ return '<details><summary>' + t.i + ' ' + t.t + '</summary>'
+        + (t.p && t.p.length ? '<ol>' + t.p.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ol>' : '')
+        + (t.n ? '<div class="aydN">' + t.n + '</div>' : '') + '</details>'; }).join('')
+    + '<button class="aydFin" onclick="aydCerrar()">Cerrar</button></div>';
+  (document.documentElement || document.body).appendChild(d);
+  try{ d.scrollTop = 0; }catch(e){}
+}
+function aydCerrar(){ var d = document.getElementById('aydCapa'); if(d && d.parentNode) d.parentNode.removeChild(d); }
+function aydVis(id){ var e = document.getElementById(id); return !!(e && !/\boculto\b/.test(e.className || '')); }
+
+AYD_T = [
+{i:"🔐", t:"Entrar a la app", si:function(){ return true; }, p:["Abrí el link que te pasó la oficina con <b>Chrome</b>.", "Poné <b>tu código</b> (900-…). Se pide una sola vez en ese teléfono.", "Tocá el menú del navegador y elegí <b>«Agregar a pantalla de inicio»</b>."]},
+{i:"⛽", t:"Cargar el gasoil", si:function(){ return typeof esFle === "function" && esFle(); }, p:["Fijate que arriba esté <b>tu equipo</b>. Si cargaste otro vehículo, cambialo en la lista.", "Poné el <b>odómetro</b> (los kilómetros que marca). Abajo te dice cuánto marcaba la última vez.", "Tocá el tanque del que cargaste: <b>EURO</b> o <b>COMÚN</b> (el que dice DIÉSEL).", "Poné los <b>litros</b> y tocá <b>«Guardar la carga»</b>."]},
+{i:"⛽", t:"Cargar combustible", si:function(){ return aydVis("tbCom") && !(typeof esFle === "function" && esFle()); }, p:["Tocá <b>⛽ Combustible</b>.", "Elegí el <b>vehículo</b>. Abajo te muestra la última carga.", "Poné la <b>fecha</b>, el <b>odómetro</b> (los kilómetros que marca), <b>de qué tanque</b> y los <b>litros</b>.", "Tocá <b>«Guardar la carga»</b>."]},
+{i:"🛢", t:"El control de los tanques", si:function(){ return aydVis("cTan"); }, p:["Arriba te aparece el control de los tanques; los viernes te lo recuerda.", "Tocá <b>«Controlar ahora»</b>.", "Poné los litros que marca cada tanque y, si querés, una nota.", "Guardá. Arriba queda el último control."]},
+{i:"🔧", t:"Gasto de un vehículo", si:function(){ return aydVis("tbGas"); }, p:["Tocá <b>🔧 Mantenimiento</b>.", "Elegí <b>de qué vehículo es</b>. Si es una compra para varios, tildá <b>«Es una compra para VARIOS vehículos»</b>: el importe se reparte y podés cambiar el de cada uno.", "Poné la fecha, qué fue, el odómetro (si te lo pide), el detalle y el importe.", "Si tenés el ticket, sacale una foto.", "Tocá <b>«Guardar el gasto»</b>."]},
+{i:"⚠️", t:"Vencimientos", si:function(){ return aydVis("tbVen"); }, p:["Tocá <b>⚠️ Vencimientos</b>.", "<b>Fechas:</b> lo que vence. Elegí el plazo (60 días, 30, solo los vencidos o todos). Cuando lo renovás, tocá <b>«Renové esto»</b> y poné la fecha nueva.", "<b>Avisar:</b> arma un mensaje por persona con todo lo suyo; <b>«Avisarle por WhatsApp»</b>.", "<b>Vehículos</b> y <b>Personal:</b> dar de alta, cambiar el nombre, la patente o quién lo maneja, y dar de baja.", "<b>Services:</b> <b>«Cargar un service que hiciste»</b> con los km y el próximo service.", "<b>Cubiertas:</b> tocá la posición para anotar la cubierta que pusiste."], n:"Si solo podés mirar, ves las fechas pero no se pueden cambiar."},
+{i:"🏢", t:"Gasto del edificio o de seguridad", si:function(){ return aydVis("tbEmp"); }, p:["Tocá <b>🏢 Edificio</b>.", "Elegí si es <b>Edificio y mantenimiento</b> o <b>Seguridad e higiene</b>.", "Tocá qué fue (pintura, electricidad, matafuegos…) y dónde (depósito, oficina, playón).", "Poné la fecha, el detalle, el proveedor si querés y el importe.", "Sacale la foto a la boleta y tocá <b>«Guardar el gasto»</b>."], n:"Entra solo a los gastos de la oficina, con la foto."},
+{i:"🧾", t:"Pedir presupuestos", si:function(){ return aydVis("tbPre"); }, p:["Tocá <b>🧾 Presupuestos</b> → <b>«Pedir presupuesto»</b>.", "Tildá lo que querés cotizar y poné cuánto necesitás. Si no está, <b>«+ Agregar un producto que no está»</b>.", "Poné hasta qué día tienen que contestar y una nota para los proveedores.", "Armá el pedido y mandalo: <b>🔗 Mandar link</b> o <b>📝 Mandar lista</b>, por WhatsApp.", "Tocá el pedido para ver quién contestó y elegir a quién comprarle."]},
+{i:"🌾", t:"Gasto del campo", si:function(){ return aydVis("tbCam"); }, p:["Tocá <b>🌾 Campo</b>.", "Elegí de qué empresa es y a qué corresponde.", "Poné la fecha, el detalle y el importe; sacale foto al ticket.", "Tocá <b>«Guardar el gasto»</b>."]},
+{i:"📋", t:"Cómo sé si llegó a la oficina", si:function(){ return true; }, p:["Abajo, en lo que cargaste, cada cosa dice <b>✔ mandado</b> o <b>⏳ esperando</b>.", "Si arriba aparece <b>⏳ … esperando señal</b>, tocá <b>«Reintentar ahora»</b> cuando tengas señal.", "Cuando el aviso desaparece, ya está en la oficina."]},
+{i:"📶", t:"Si no hay señal o algo falla", si:function(){ return true; }, p:["Podés cargar sin señal: queda guardado y sale solo cuando vuelve.", "La app tiene que abrirse desde el link con Chrome, no como archivo.", "Si algo no carga, cerrala del todo y abrila de nuevo."]},
+];
+(function(){ try{ var hd = document.querySelector('header'); if(hd && !document.getElementById('aydHd')){ hd.style.position = 'relative';
+  var w = document.createElement('div'); w.id = 'aydHd'; w.style.cssText = 'position:absolute;right:10px;top:50%;transform:translateY(-50%)';
+  w.innerHTML = aydBoton('padding:5px 11px;font-size:14px'); hd.appendChild(w); } }catch(e){} })();
+
+</script>
+</body></html>
