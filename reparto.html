@@ -233,7 +233,7 @@ function ocrImagen(blob, factor, gris){
   });
 }
 function ocrImportes(t){
-  var out=[]; t=String(t||'').replace(/(\d)-(\d{3})(?![\d\/])/g,'$1.$2').replace(/[Oo](?=\d)|(\d)[Oo]/g,function(m,d){ return d?d+'0':'0'; });
+  var out=[]; t=ocrMiles(t).replace(/(\d)-(\d{3})(?![\d\/])/g,'$1.$2').replace(/[Oo](?=\d)|(\d)[Oo]/g,function(m,d){ return d?d+'0':'0'; });
   var re=/(\d{1,3}(?:[.\s]\d{3})+|\d{4,}|\d{1,3})(?:,(\d{2}))?/g, m;
   while((m=re.exec(t))){ var ent=m[1].replace(/[.\s]/g,''); if(ent.length>9) continue;
     // v212: Mercado Pago pone los centavos chiquitos arriba ($ 37.620⁸⁰): se lee «37.62080» o «37.620 80».
@@ -242,11 +242,18 @@ function ocrImportes(t){
     out.push(+ent+(m[2]?(+m[2])/100:(cc?(+cc[1])/100:0))); }
   return out;
 }
+/* v234: «$ 51,823» o «$72/390» (foto de una pantalla rota o torcida): con el $ adelante y EXACTAMENTE 3 cifras
+   despues de la coma o la barra, es el punto de los miles mal leido. Los centavos son siempre 2 cifras: «$ 51,82» no se toca. */
+function ocrMiles(t){ return String(t||'').replace(/(\$[ \t]*\d{1,3})[,\/](\d{3})(?![\d\/,.])/g,'$1.$2'); }
+/* v234: meses cortos «23/DIC/2026» (Naranja X). El lector a veces lee la D como 0 y la I como 1 («23/01C/2026»). */
+var OCR_MES3={ENE:1,FEB:2,MAR:3,ABR:4,MAY:5,JUN:6,JUL:7,AGO:8,SEP:9,SET:9,OCT:10,NOV:11,DIC:12,OIC:12,DLC:12};
 function ocrFechas(t){
   var o=[], m, re=/(\d{1,2})\s*[\/\-.]\s*(\d{1,2})\s*[\/\-.]\s*(\d{2,4})/g; t=String(t||'');
   while((m=re.exec(t))){ var y=+m[3]; if(y<100) y+=2000; if(+m[2]>=1 && +m[2]<=12) o.push(y+'-'+String(m[2]).padStart(2,'0')+'-'+String(m[1]).padStart(2,'0')); }
   var re2=/(\d{1,2})\s*(?:\/|de)\s*([a-zA-ZáéíóúÁÉÍÓÚ]+)\s*(?:\/|de)\s*(\d{4})/g;
   while((m=re2.exec(t))){ var mm=OCR_MESES[m[2].toLowerCase()]; if(mm) o.push(m[3]+'-'+String(mm).padStart(2,'0')+'-'+String(m[1]).padStart(2,'0')); }
+  var re3=/(\d{1,2})\s*[\/\-.]\s*([A-Za-z0-9|]{3})\s*[\/\-.]?\s*(20\d{2})/g;   // v234
+  while((m=re3.exec(t))){ if(/^\d+$/.test(m[2])) continue; var k3=m[2].toUpperCase().replace(/0/g,'O').replace(/[1|]/g,'I'); var m3=OCR_MES3[k3]; if(m3) o.push(m[3]+'-'+String(m3).padStart(2,'0')+'-'+String(m[1]).padStart(2,'0')); }
   return o;
 }
 function ocrEsperar(p, ms){ return Promise.race([p||Promise.resolve(), new Promise(function(r){ setTimeout(r,ms); })]).catch(function(){}); }
@@ -261,6 +268,12 @@ async function ocrRevisar(imp, fe){
   if(OCR.st!=='ok') return {ok:false, por:'tarda'};  // no termino: no se lo frena por una lectura a medias
   return ocrCompara(OCR.txt, imp, fe);
 }
+/* v234: la transferencia del SABADO o DOMINGO el banco la acredita el LUNES. Si en la foto dice sabado 19/12 y se
+   cargo el lunes 21/12 (la fecha del banco), no es un error: vale si todos los dias del medio son fin de semana. */
+function ocrFinde(f, fe){
+  try{ var a=new Date(f+'T12:00:00Z'), b=new Date(fe+'T12:00:00Z'), d=Math.round((b-a)/864e5); if(!(d>=1 && d<=3)) return false;
+    for(var i=0;i<d;i++){ var x=new Date(a.getTime()+i*864e5).getUTCDay(); if(x!==0 && x!==6) return false; } return true; }catch(e){ return false; }
+}
 function ocrCompara(txt, imp, fe){
   var I=ocrImportes(txt), F=ocrFechas(txt);
   var cent=Math.round(imp*100), conCent=(cent%100)!==0;
@@ -271,7 +284,7 @@ function ocrCompara(txt, imp, fe){
   //   (solo si la fecha escrita no es futura: en el e-cheq la fecha de pago si puede ser futura). Las viejas SI avisan.
   var _d=new Date(), _h=_d.getFullYear()+'-'+String(_d.getMonth()+1).padStart(2,'0')+'-'+String(_d.getDate()).padStart(2,'0');
   if(fe && fe<=_h) F=F.filter(function(f){ return f<=_h; });
-  var okF=!F.length || F.indexOf(fe)>=0;
+  var okF=!F.length || F.indexOf(fe)>=0 || F.some(function(f){ return ocrFinde(f, fe); });   // v234
   return {ok:okI&&okF, okI:okI, okF:okF, por:(!okI?'importe':(!okF?'fecha':''))};
 }
 /* v219: LOS CENTAVOS CHICOS, ARRIBA O ABAJO ($ 217.188³⁷ de Mercado Pago, $ 79.339,₁₁ de Ualá). Al lado del importe con
@@ -347,7 +360,7 @@ function ocrSugerencia(t){
   // v213: el numero tiene que estar en la MISMA linea que el $ (un «$ I» suelto hacia leer el numero de abajo),
   //   y tambien vale «Importe: -74040,00» (Resimple y otros, sin el signo $)
   var cuenta={}, orden=[], re=/\$[ \t]*(?=\d)|importe[ \t]*:?[ \t]*-?[ \t]*(?=\d)/gi, m;
-  t=String(t||'');
+  t=ocrMiles(t);   // v234
   while((m=re.exec(t))){ var _sg=t.slice(m.index+m[0].length, m.index+m[0].length+24); var I=ocrImportes(_sg); if(!I.length) continue;
     if(/^\s*\d[\d.]*[-\/]\d/.test(_sg)) continue;   // v221: «CTA $ 164-398173/5» es un numero de cuenta, no un importe
     if(/^\s*\d{1,3}(?:[.\s]\d{3})+[.,](?!\d)/.test(_sg)) continue;   // v219: «$79.339,» = los centavos no se leyeron: no proponer ,00
